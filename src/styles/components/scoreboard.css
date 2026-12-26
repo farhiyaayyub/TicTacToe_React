@@ -1,0 +1,121 @@
+.scoreboard {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+}
+
+.draws-box {
+  display: flex;
+  align-items: baseline;
+  justify-content: center;
+  gap: var(--space-sm);
+  color: var(--color-chalk-soft);
+}
+
+.draws-value {
+  font-family: var(--font-head);
+  font-size: var(--text-lg);
+  color: var(--color-chalk);
+}
+
+.scoreboard.is-compact {
+  flex-direction: row;
+  align-items: center;
+  width: 100%;
+}
+
+.scoreboard.is-compact .player-card {
+  flex: 1;
+  gap: var(--space-xs);
+  min-width: 0;
+  padding: var(--space-sm);
+  color: var(--color-chalk);
+}
+
+.scoreboard.is-compact .player-name {
+  white-space: normal;
+  line-height: 1.15;
+}
+
+.scoreboard.is-compact .player-score-value {
+  font-size: var(--text-lg);
+}
+
+.scoreboard.is-compact .player-detail,
+.scoreboard.is-compact .player-score-label {
+  display: none;
+}
+
+.scoreboard.is-compact .mark-badge {
+  width: 2rem;
+  height: 2rem;
+  font-size: var(--text-md);
+}
+
+.scoreboard.is-compact .draws-box {
+  flex-direction: column;
+  align-items: center;
+  gap: 0;
+  color: var(--color-ink-soft);
+  font-size: var(--text-xs);
+}
+
+.scoreboard.is-compact .draws-value {
+  color: var(--color-ink);
+}
+
+@media (max-width: 768px) {
+  .scoreboard {
+    flex-direction: row;
+    align-items: center;
+  }
+
+  .scoreboard .player-card {
+    flex: 1;
+    gap: var(--space-sm);
+    min-width: 0;
+    padding: var(--space-xs) var(--space-sm);
+  }
+
+  .scoreboard .player-detail,
+  .scoreboard .player-score-label {
+    display: none;
+  }
+
+  .scoreboard .draws-box {
+    flex-direction: column;
+    align-items: center;
+    gap: 0;
+    font-size: var(--text-xs);
+  }
+}
+
+@media (max-width: 480px) {
+  .scoreboard .player-card,
+  .scoreboard.is-compact .player-card {
+    gap: var(--space-xs);
+    padding: var(--space-xs) var(--space-sm) var(--space-xs) var(--space-xs);
+  }
+
+  .scoreboard .player-name {
+    font-size: var(--text-xs);
+  }
+
+  .scoreboard.is-compact .player-card {
+    flex-direction: column;
+    padding: var(--space-xs);
+    text-align: center;
+  }
+
+  .scoreboard.is-compact .player-info {
+    align-items: center;
+    width: 100%;
+  }
+
+  .scoreboard .mark-badge {
+    width: 1.8rem;
+    height: 1.8rem;
+    border-width: 2px;
+    font-size: var(--text-sm);
+  }
+}
