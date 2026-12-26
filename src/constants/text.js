@@ -82,6 +82,8 @@ export const TEXT = Object.freeze({
   HISTORY_LOADING: "Loading...",
   HISTORY_MOVES: "Moves",
   HISTORY_ROOM_MOVES: (room) => `Room ${room} moves`,
+  HISTORY_ROUND_MOVES: (room, round) => `${room} · Round ${round} moves`,
+  HISTORY_ROOM_EMPTY: (code) => `No room found with code ${code}.`,
   COL_NUMBER: "#",
   COL_ROOM: "Room",
   COL_ROUND: "Round",

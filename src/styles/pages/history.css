@@ -294,3 +294,9 @@
     place-items: safe center;
   }
 }
+
+/* Player 1 / Player 2 tabs above "Your games": two columns instead of the three home tabs. */
+.history-player-tabs {
+  grid-template-columns: repeat(2, 1fr);
+  margin-bottom: 0;
+}

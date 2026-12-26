@@ -7,6 +7,7 @@ import { HOME_MODES, PHASES, ROLES } from "./constants/game.js";
 import { TEXT } from "./constants/text.js";
 import useGame from "./hooks/useGame.js";
 import GamePage from "./pages/GamePage.jsx";
+import HistoryPage from "./pages/HistoryPage.jsx";
 import HomePage from "./pages/HomePage.jsx";
 import LobbyPage from "./pages/LobbyPage.jsx";
 import { copyText } from "./utils/clipboard.js";
@@ -15,6 +16,7 @@ import { createToast } from "./utils/toast.js";
 const App = () => {
   const [toast, setToast] = useState(null);
   const [homeMode, setHomeMode] = useState(HOME_MODES[0]);
+  const [isHistoryOpen, setIsHistoryOpen] = useState(false);
   const [isHowToOpen, setIsHowToOpen] = useState(false);
   const [isLeaveOpen, setIsLeaveOpen] = useState(false);
   const {
@@ -70,15 +72,17 @@ const App = () => {
 
   return (
     <main id="app-container" className="app">
-      {game.phase === PHASES.HOME && (
+      {game.phase === PHASES.HOME && !isHistoryOpen && (
         <HomePage
           mode={homeMode}
           onModeChange={setHomeMode}
           onSubmit={handleHomeSubmit}
           onHowToPlay={() => setIsHowToOpen(true)}
-          onHistory={() => {}}
+          onHistory={() => setIsHistoryOpen(true)}
         />
       )}
+
+      {game.phase === PHASES.HOME && isHistoryOpen && <HistoryPage onBack={() => setIsHistoryOpen(false)} />}
 
       {game.phase === PHASES.LOBBY && (
         <LobbyPage
