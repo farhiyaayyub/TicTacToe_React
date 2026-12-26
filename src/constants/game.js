@@ -16,6 +16,14 @@ export const ROOM_CODE_LENGTH = 8;
 export const ROOM_CODE_PATTERN = /^[0-9A-F]{8}$/;
 export const ROOM_WAITING = "WAITING_FOR_PLAYER";
 
+// Plain text answers of the Payara game servlets.
+export const SERVER_REPLY = Object.freeze({
+  ALREADY_STARTED: "[GAME ALREADY STARTED]",
+  NOT_STARTED: "[GAME NOT YET STARTED]",
+  TAKEN: "[TAKEN]",
+  TRUE: "true",
+});
+
 export const ROLES = Object.freeze({ PLAYER: "player", SPECTATOR: "spectator" });
 
 export const PHASES = Object.freeze({
