@@ -62,16 +62,31 @@ Spring Boot web service instead, so a few things work differently:
 
 ```
 src/
-├── main.jsx            renders <App /> in StrictMode
-├── App.jsx             shared state: screen, home tab, modals, toast
-├── api/                apiClient (fetch, errors) and gameApi (one function per endpoint)
-├── hooks/              useGame (rooms, polling, saving moves), useReplay
-├── pages/              HomePage, LobbyPage, GamePage, HistoryPage
-├── components/         Board, Mark, Scoreboard, PlayerCard, Modal, Toast, tables, ...
-├── constants/          game rules values and all UI text
-├── utils/              game rules, dates, room codes, local storage
-├── styles/             the chalkboard CSS from the vanilla version
-└── assets/             font and background image
+├── main.jsx                 renders <App /> in StrictMode
+├── App.jsx                  shared state (home tab, history, leave modal, toast); shows one screen
+├── config.js                settings from .env
+├── api/
+│   ├── client.js            fetch, JSON and error messages
+│   ├── roomsApi.js          POST /rooms, POST /rooms/{code}/join, GET /rooms/{code}
+│   ├── gamesApi.js          POST /games/save, GET /games/{id}/board, GET /games/{id}
+│   └── playersApi.js        GET /players/{id}/games
+├── components/              shared: Board, Mark, PlayerCard, Scoreboard, Modal, Toast
+├── features/
+│   ├── home/                HomeScreen + HomeHero, RoomForm, HowToPlay, HowToPlayModal
+│   ├── lobby/               LobbyScreen
+│   ├── game/                GameScreen + TopBar, TurnBanner, GameActions, ResultModal, LeaveModal
+│   │   ├── hooks/useGame.js rooms, polling, saving moves
+│   │   ├── gameState.js     plain functions that return the next game state
+│   │   └── gameView.js      text and scores shown on the game screen
+│   └── history/             HistoryScreen + GamesTable, MovesTable, ReplayBoard, RoomSearchForm, PlayerTabs
+│       └── hooks/           usePlayerGames, useGameMoves, useReplay
+├── constants/               game values and all UI text
+├── utils/                   game rules, dates, room codes, local storage, polling
+├── styles/                  the chalkboard CSS from the vanilla version
+└── assets/                  font and background image
 ```
+
+Like the layers of the Spring Boot web service: `api/` is the only place that calls the web service,
+hooks hold the state and logic, and components only show data and call the handlers they get as props.
 
 Function components and the `useState` and `useEffect` hooks only. One component per file.
