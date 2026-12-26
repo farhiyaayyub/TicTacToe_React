@@ -1,7 +1,6 @@
 # Tic Tac Toe (React)
 
-Two-player online Tic Tac Toe, converted from the vanilla JavaScript version to **React 19 + Vite**.
-The game talks to the **Tic Tac Toe Spring Boot web service**: it creates and joins rooms, saves
+Two-player online Tic Tac Toe, converted from the vanilla JavaScript version to **React 19 + Vite**. it creates and joins rooms, saves
 every move with `POST /games/save` and reads the game history.
 
 ## Run it
