@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
-import * as api from "../api/gameApi.js";
+import * as gamesApi from "../api/gamesApi.js";
+import * as roomsApi from "../api/roomsApi.js";
 import {
   LOBBY_READY_MS,
   MARKS,
@@ -119,7 +120,7 @@ const useGame = (setToast) => {
     }
     const roomCode = game.roomCode;
     return startPolling(
-      () => api.getRoom(roomCode),
+      () => roomsApi.getRoom(roomCode),
       (data) => {
         if (data.room.players.length === 2) {
           setGame((current) => (current.roomCode === roomCode ? { ...current, lobbyReady: true } : current));
@@ -149,7 +150,7 @@ const useGame = (setToast) => {
       return undefined;
     }
     const gameid = game.gameid;
-    return startPolling(() => api.getBoard(gameid), (data) => applyBoard(setGame, gameid, data.board), setToast);
+    return startPolling(() => gamesApi.getBoard(gameid), (data) => applyBoard(setGame, gameid, data.board), setToast);
   }, [game.phase, game.gameid, setToast]);
 
   // Round over: let the players see the winning line before the result shows.
@@ -168,7 +169,7 @@ const useGame = (setToast) => {
 
   const createRoom = async (keepScore = game.keepScore) => {
     const player = getPlayer(MARKS.X);
-    const result = await api.createRoom(player);
+    const result = await roomsApi.createRoom(player);
     if (!result.ok) {
       throw new Error(result.msg);
     }
@@ -177,7 +178,7 @@ const useGame = (setToast) => {
 
   const joinRoom = async (roomCode) => {
     const player = getPlayer(MARKS.O);
-    const result = await api.joinRoom(roomCode, player);
+    const result = await roomsApi.joinRoom(roomCode, player);
     if (!result.ok) {
       throw new Error(notFoundAsNoRoom(result));
     }
@@ -189,7 +190,7 @@ const useGame = (setToast) => {
   };
 
   const watchRoom = async (roomCode) => {
-    const roomResult = await api.getRoom(roomCode);
+    const roomResult = await roomsApi.getRoom(roomCode);
     if (!roomResult.ok) {
       throw new Error(notFoundAsNoRoom(roomResult));
     }
@@ -197,7 +198,7 @@ const useGame = (setToast) => {
     if (room.status === ROOM_WAITING) {
       throw new Error(ERRORS.NO_LIVE_GAME);
     }
-    const boardResult = await api.getBoard(room.gameid);
+    const boardResult = await gamesApi.getBoard(room.gameid);
     if (!boardResult.ok) {
       throw new Error(boardResult.msg);
     }
@@ -222,7 +223,7 @@ const useGame = (setToast) => {
       return;
     }
     setGame((current) => ({ ...current, isSending: true }));
-    const result = await api.saveMove({
+    const result = await gamesApi.saveMove({
       gameid,
       playerid: player.id,
       playerName: player.name,

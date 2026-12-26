@@ -1,5 +1,7 @@
 import { useEffect, useState } from "react";
-import { getGameMoves, getPlayerGames, getRoom } from "../api/gameApi.js";
+import { getGameMoves } from "../api/gamesApi.js";
+import { getPlayerGames } from "../api/playersApi.js";
+import { getRoom } from "../api/roomsApi.js";
 import GamesTable from "../components/GamesTable.jsx";
 import MovesTable from "../components/MovesTable.jsx";
 import ReplayBoard from "../components/ReplayBoard.jsx";
