@@ -34,8 +34,9 @@ Like the vanilla version, it talks to two servers:
 | `VITE_SERVLET_BASE_URL` | `/tictactoe/tictactoeserver` | Base path of the game servlets |
 | `VITE_SERVLET_PROXY_TARGET` | `http://localhost:8080` | Where Vite forwards `/tictactoe` |
 
-`.env` is ignored by git. Only `.env.example` is committed. The Vite dev server proxies both paths,
-so the browser only sees one origin and neither server needs a CORS change.
+`.env.example` lists the variables without values. Fill them in your `.env` with the examples above.
+An empty value uses the example as the default. `.env` is ignored by git. The Vite dev server proxies
+both paths, so the browser only sees one origin and neither server needs a CORS change.
 
 ## How to play
 
