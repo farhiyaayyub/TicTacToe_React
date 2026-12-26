@@ -1,5 +1,4 @@
 import { useState } from "react";
-import { getRoom } from "../../api/roomsApi.js";
 import { HISTORY_PAGE_SIZE, MARKS } from "../../constants/game.js";
 import { TEXT } from "../../constants/text.js";
 import GamesTable from "./components/GamesTable.jsx";
@@ -7,13 +6,13 @@ import MovesTable from "./components/MovesTable.jsx";
 import PlayerTabs from "./components/PlayerTabs.jsx";
 import ReplayBoard from "./components/ReplayBoard.jsx";
 import RoomSearchForm from "./components/RoomSearchForm.jsx";
-import { toGameRows } from "./historyRows.js";
+import { findRoomGames } from "./historyRows.js";
 import useGameMoves from "./hooks/useGameMoves.js";
 import usePlayerGames from "./hooks/usePlayerGames.js";
 import useReplay from "./hooks/useReplay.js";
 
 function getMovesTitle(game) {
-  return game.round ? TEXT.HISTORY_ROUND_MOVES(game.room, game.round) : TEXT.HISTORY_ROOM_MOVES(game.room);
+  return game.round ? TEXT.HISTORY_ROUND_MOVES(game.room, game.round) : TEXT.HISTORY_MOVES;
 }
 
 // Two views that each fit on one screen: the list of games, and one game (replay + moves).
@@ -21,6 +20,7 @@ const HistoryScreen = ({ onBack }) => {
   const [playerMark, setPlayerMark] = useState(MARKS.X);
   const [page, setPage] = useState(1);
   const [roomSearch, setRoomSearch] = useState(null); // null while showing "Your games"
+  const [roomPage, setRoomPage] = useState(1);
   const [selectedGame, setSelectedGame] = useState(null);
   const [viewedId, setViewedId] = useState("");
   const myGames = usePlayerGames(playerMark, page);
@@ -32,16 +32,13 @@ const HistoryScreen = ({ onBack }) => {
     setPage(1);
   };
 
-  // GET /rooms/{roomcode}: a room has one game, so the search lists that game.
+  // Every saved round of a room, 5 per page (see findRoomGames).
   const searchRoom = async (code) => {
-    setRoomSearch({ code, games: [], total: 0, message: TEXT.HISTORY_LOADING });
-    const response = await getRoom(code);
-    if (response.ok) {
-      setRoomSearch({ code, games: toGameRows([response.data.room.gameid]), total: 1, message: "" });
-    } else {
-      const message = response.status === 404 ? TEXT.HISTORY_ROOM_EMPTY(code) : response.msg;
-      setRoomSearch({ code, games: [], total: 0, message });
-    }
+    setRoomPage(1);
+    setRoomSearch({ code, games: [], message: TEXT.HISTORY_LOADING });
+    const result = await findRoomGames(code);
+    const message = result.ok && result.games.length === 0 ? TEXT.HISTORY_ROOM_EMPTY(code) : result.msg;
+    setRoomSearch({ code, games: result.games, message });
   };
 
   const openGame = (game) => {
@@ -49,7 +46,14 @@ const HistoryScreen = ({ onBack }) => {
     setSelectedGame(game);
   };
 
-  const list = roomSearch || myGames;
+  const roomStart = (roomPage - 1) * HISTORY_PAGE_SIZE;
+  const list = roomSearch
+    ? {
+        games: roomSearch.games.slice(roomStart, roomStart + HISTORY_PAGE_SIZE),
+        total: roomSearch.games.length,
+        message: roomSearch.message,
+      }
+    : myGames;
 
   return (
     <section id="history-screen" className="screen history-screen">
@@ -109,11 +113,11 @@ const HistoryScreen = ({ onBack }) => {
             {list.games.length > 0 && (
               <GamesTable
                 games={list.games}
-                page={roomSearch ? 1 : page}
+                page={roomSearch ? roomPage : page}
                 total={list.total}
                 pageSize={HISTORY_PAGE_SIZE}
                 selectedId={viewedId}
-                onPage={setPage}
+                onPage={roomSearch ? setRoomPage : setPage}
                 onSelect={openGame}
               />
             )}

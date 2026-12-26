@@ -22,7 +22,7 @@ const GamesTable = ({ games, page, total, pageSize, selectedId, onPage, onSelect
         <tbody>
           {games.map((game) => (
             <tr key={game.gameid} className={game.gameid === selectedId ? "is-selected" : undefined}>
-              <td>{game.room}</td>
+              <td>{game.room ?? NO_VALUE}</td>
               <td>{game.round ?? NO_VALUE}</td>
               <td className="history-id" title={game.gameid}>
                 {game.gameid}

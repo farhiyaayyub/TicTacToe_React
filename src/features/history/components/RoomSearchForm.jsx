@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { ROOM_CODE_LENGTH } from "../../../constants/game.js";
 import { TEXT } from "../../../constants/text.js";
-import { normalizeRoomCode, validateRoomCode } from "../../../utils/roomCode.js";
+import { normalizeRoomCode, validateRoomCode } from "../../../utils/roomKey.js";
 
 const RoomSearchForm = ({ onSearch }) => {
   const [code, setCode] = useState("");
