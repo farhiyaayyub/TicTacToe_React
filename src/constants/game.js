@@ -14,7 +14,6 @@ export const MOVE_ERROR = Object.freeze({ OVER: "over", TURN: "turn", TAKEN: "ta
 
 export const ROOM_CODE_LENGTH = 8;
 export const ROOM_CODE_PATTERN = /^[0-9A-F]{8}$/;
-export const ROOM_WAITING = "WAITING_FOR_PLAYER";
 export const ROUND_SEPARATOR = "-R";
 export const BOARD_SEPARATOR = ":";
 
@@ -40,7 +39,19 @@ export const PHASES = Object.freeze({
   LOBBY: "lobby",
   PLAYING: "playing",
   ROUND_OVER: "roundOver",
+  REMATCH_WAIT: "rematchWait",
+  RESTART_WAIT: "restartWait",
+  ENDED: "ended",
 });
+
+// The phases where a player is still in a room on the server.
+export const ACTIVE_PHASES = Object.freeze([
+  PHASES.LOBBY,
+  PHASES.PLAYING,
+  PHASES.ROUND_OVER,
+  PHASES.REMATCH_WAIT,
+  PHASES.RESTART_WAIT,
+]);
 
 export const HOME_MODES = Object.freeze(["create", "join", "watch"]);
 

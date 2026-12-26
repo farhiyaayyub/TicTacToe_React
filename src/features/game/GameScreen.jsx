@@ -1,13 +1,13 @@
 import Board from "../../components/Board.jsx";
-import GameActions from "./components/GameActions.jsx";
 import Scoreboard from "../../components/Scoreboard.jsx";
+import { PHASES, ROLES } from "../../constants/game.js";
+import { getNextMark } from "../../utils/gameRules.js";
+import GameActions from "./components/GameActions.jsx";
 import TopBar from "./components/TopBar.jsx";
 import TurnBanner from "./components/TurnBanner.jsx";
-import { ROLES } from "../../constants/game.js";
-import { getNextMark } from "../../utils/gameRules.js";
 import { getScoreboardPlayers, getTurnInfo, isLive, isMyTurn } from "./gameView.js";
 
-const GameScreen = ({ game, outcome, shakingIndex, onCellClick, onShakeEnd, onCopy, onLeave }) => {
+const GameScreen = ({ game, outcome, shakingIndex, onCellClick, onShakeEnd, onCopy, onRestart, onLeave }) => {
   const isSpectator = game.role === ROLES.SPECTATOR;
 
   return (
@@ -28,7 +28,12 @@ const GameScreen = ({ game, outcome, shakingIndex, onCellClick, onShakeEnd, onCo
         onCellClick={isSpectator ? undefined : onCellClick}
         onShakeEnd={onShakeEnd}
       />
-      <GameActions isSpectator={isSpectator} onLeave={onLeave} />
+      <GameActions
+        isSpectator={isSpectator}
+        canRestart={game.phase === PHASES.PLAYING}
+        onRestart={onRestart}
+        onLeave={onLeave}
+      />
     </section>
   );
 };

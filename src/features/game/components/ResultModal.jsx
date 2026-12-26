@@ -1,10 +1,10 @@
+import Modal from "../../../components/Modal.jsx";
+import Scoreboard from "../../../components/Scoreboard.jsx";
 import { ROLES } from "../../../constants/game.js";
 import { TEXT } from "../../../constants/text.js";
 import { getResultText, getScoreboardPlayers } from "../gameView.js";
-import Modal from "../../../components/Modal.jsx";
-import Scoreboard from "../../../components/Scoreboard.jsx";
 
-const ResultModal = ({ game, outcome, onPlayAgain, onJoinNext, onLeave, onKeepWatching }) => {
+const ResultModal = ({ game, outcome, onPlayAgain, onLeave, onKeepWatching }) => {
   const buttons =
     game.role === ROLES.SPECTATOR
       ? [
@@ -13,7 +13,6 @@ const ResultModal = ({ game, outcome, onPlayAgain, onJoinNext, onLeave, onKeepWa
         ]
       : [
           { label: TEXT.PLAY_AGAIN, onClick: onPlayAgain },
-          { label: TEXT.JOIN_NEW_ROOM, variant: "secondary", onClick: onJoinNext },
           { label: TEXT.LEAVE, variant: "secondary", onClick: onLeave },
         ];
 

@@ -1,15 +1,25 @@
 import { useEffect, useState } from "react";
-import * as gamesApi from "../../../api/gamesApi.js";
-import * as roomsApi from "../../../api/roomsApi.js";
-import { LOBBY_READY_MS, MARKS, MOVE_ERROR, PHASES, RESULT_DELAY_MS, ROLES, ROOM_WAITING } from "../../../constants/game.js";
+import * as servletApi from "../../../api/servletApi.js";
+import {
+  ACTIVE_PHASES,
+  LOBBY_READY_MS,
+  MARKS,
+  MAX_MISSED_POLLS,
+  MOVE_ERROR,
+  PHASES,
+  RESULT_DELAY_MS,
+  ROLES,
+  SERVER_REPLY,
+} from "../../../constants/game.js";
 import { ERRORS, TEXT } from "../../../constants/text.js";
-import { formatDateTime } from "../../../utils/dates.js";
-import { rememberRound } from "../../../utils/gameRounds.js";
-import { getMoveError, getOutcome } from "../../../utils/gameRules.js";
+import { getMoveError, getOutcome, parseBoard, toCoordinates } from "../../../utils/gameRules.js";
 import { getPlayer } from "../../../utils/players.js";
 import { startPolling } from "../../../utils/polling.js";
+import { roundKey } from "../../../utils/roomKey.js";
 import { createToast } from "../../../utils/toast.js";
-import { applyBoard, changePhase, INITIAL_GAME, startSession } from "../gameState.js";
+import { canPoll, findLiveRound, pollOnce, releaseRoom, SYNC } from "../gameSync.js";
+import { applyBoard, enterRound, INITIAL_GAME, isStillOn, startSession, updateIfStillOn } from "../gameState.js";
+import { recordMove, wasUsed } from "../moveRecorder.js";
 
 const MOVE_MESSAGES = Object.freeze({
   [MOVE_ERROR.OVER]: TEXT.TOAST_OVER,
@@ -19,100 +29,155 @@ const MOVE_MESSAGES = Object.freeze({
 
 const NO_PLAYER = Object.freeze({ id: "", name: "" });
 
-function roomError(result) {
-  return result.status === 404 ? ERRORS.NO_ROOM : result.msg;
+function assertMark(reply) {
+  if (reply !== MARKS.X && reply !== MARKS.O) {
+    throw new Error(ERRORS.UNEXPECTED_GAME_REPLY);
+  }
 }
 
-// The whole game: rooms, the board, the score and the phase (home, lobby, playing, round over).
+// The whole game, like the GameController of the vanilla app: rooms on the Payara servlets,
+// the board, the score and the phase (home, lobby, playing, round over, waiting, ended).
 const useGame = (setToast) => {
   const [game, setGame] = useState(INITIAL_GAME);
   const [shakingIndex, setShakingIndex] = useState(null);
+  const [isSaveFailing, setIsSaveFailing] = useState(false);
   const outcome = getOutcome(game.cells);
+  const isSpectator = game.role === ROLES.SPECTATOR;
 
-  // Lobby: GET /rooms/{roomcode} every second until the second player is in.
+  // Every second while in a room: ask the servlets what changed (see gameSync.js).
   useEffect(() => {
-    if (game.phase !== PHASES.LOBBY || game.lobbyReady) {
+    if (!canPoll(game.phase, isSpectator)) {
       return undefined;
     }
-    const roomCode = game.roomCode;
-    const gameid = game.gameid;
-    const onRoom = (data) => {
-      if (data.room.players.length === 2) {
-        setGame((current) => changePhase(current, gameid, PHASES.LOBBY, { lobbyReady: true }));
+    const snapshot = {
+      phase: game.phase,
+      key: game.key,
+      roomCode: game.roomCode,
+      round: game.round,
+      lobbyReady: game.lobbyReady,
+    };
+    const { phase, key, roomCode, round } = snapshot;
+    let missedPolls = 0;
+
+    const endSession = () => {
+      if (!isSpectator) {
+        releaseRoom(roomCode, round);
+      }
+      setGame((current) => updateIfStillOn(current, key, phase, { phase: PHASES.ENDED, resultVisible: false }));
+    };
+
+    const goToNextRound = (cells) => {
+      setGame((current) => {
+        if (!isStillOn(current, key, phase)) {
+          return current;
+        }
+        const next = enterRound(current, round + 1);
+        return cells ? applyBoard(next, next.key, cells) : next;
+      });
+    };
+
+    const tick = async () => {
+      const result = await pollOnce(snapshot, isSpectator);
+      if (result.type === SYNC.STARTED) {
+        setGame((current) => updateIfStillOn(current, key, phase, { lobbyReady: true }));
+      } else if (result.type === SYNC.BOARD) {
+        setGame((current) => (current.phase === phase ? applyBoard(current, key, result.cells) : current));
+      } else if (result.type === SYNC.NEXT_ROUND) {
+        goToNextRound(result.cells);
+      } else if (result.type === SYNC.RESTARTED) {
+        goToNextRound(null);
+        setToast(createToast(TEXT.TOAST_RESTARTED));
+      } else if (result.type === SYNC.MISSED) {
+        missedPolls += 1;
+        if (missedPolls >= MAX_MISSED_POLLS) {
+          endSession();
+        }
+      } else if (result.type === SYNC.ENDED) {
+        endSession();
       }
     };
-    return startPolling(() => roomsApi.getRoom(roomCode), onRoom, setToast);
-  }, [game.phase, game.lobbyReady, game.roomCode, game.gameid, setToast]);
+    return startPolling(tick, setToast);
+  }, [game.phase, game.key, game.roomCode, game.round, game.lobbyReady, isSpectator, setToast]);
 
   // Lobby: once both players are in, show "Ready" for a moment, then start the game.
   useEffect(() => {
     if (game.phase !== PHASES.LOBBY || !game.lobbyReady) {
       return undefined;
     }
-    const gameid = game.gameid;
+    const key = game.key;
     const timer = setTimeout(() => {
-      setGame((current) => changePhase(current, gameid, PHASES.LOBBY, { phase: PHASES.PLAYING }));
+      setGame((current) => updateIfStillOn(current, key, PHASES.LOBBY, { phase: PHASES.PLAYING }));
     }, LOBBY_READY_MS);
     return () => clearTimeout(timer);
-  }, [game.phase, game.lobbyReady, game.gameid]);
-
-  // Playing: GET /games/{gameid}/board every second to see the opponent's moves.
-  useEffect(() => {
-    if (game.phase !== PHASES.PLAYING) {
-      return undefined;
-    }
-    const gameid = game.gameid;
-    const onBoard = (data) => setGame((current) => applyBoard(current, gameid, data.board));
-    return startPolling(() => gamesApi.getBoard(gameid), onBoard, setToast);
-  }, [game.phase, game.gameid, setToast]);
+  }, [game.phase, game.lobbyReady, game.key]);
 
   // Round over: let the players see the winning line before the result shows.
   useEffect(() => {
     if (game.phase !== PHASES.ROUND_OVER) {
       return undefined;
     }
-    const gameid = game.gameid;
+    const key = game.key;
     const timer = setTimeout(() => {
-      setGame((current) => changePhase(current, gameid, PHASES.ROUND_OVER, { resultVisible: true }));
+      setGame((current) => updateIfStillOn(current, key, PHASES.ROUND_OVER, { resultVisible: true }));
     }, RESULT_DELAY_MS);
     return () => clearTimeout(timer);
-  }, [game.phase, game.gameid]);
+  }, [game.phase, game.key]);
 
-  const createRoom = async (keepScore = game.keepScore) => {
-    const player = getPlayer(MARKS.X);
-    const result = await roomsApi.createRoom(player);
-    if (!result.ok) {
-      throw new Error(result.msg);
+  // Closing or refreshing the tab ends the game for the opponent, like the vanilla pagehide.
+  useEffect(() => {
+    if (game.role !== ROLES.PLAYER || !ACTIVE_PHASES.includes(game.phase)) {
+      return undefined;
     }
-    const session = { room: result.data.room, myMark: MARKS.X, player, phase: PHASES.LOBBY };
-    setGame((current) => startSession(current, session, keepScore));
+    const roomCode = game.roomCode;
+    const round = game.round;
+    const handlePageHide = () => releaseRoom(roomCode, round);
+    window.addEventListener("pagehide", handlePageHide);
+    return () => window.removeEventListener("pagehide", handlePageHide);
+  }, [game.role, game.phase, game.roomCode, game.round]);
+
+  const createRoom = async (roomCode) => {
+    if (await wasUsed(roomCode)) {
+      throw new Error(ERRORS.KEY_USED_BEFORE);
+    }
+    const reply = await servletApi.createGame(roomCode);
+    if (reply === SERVER_REPLY.ALREADY_STARTED) {
+      throw new Error(ERRORS.KEY_IN_USE);
+    }
+    assertMark(reply);
+    setGame(startSession({ role: ROLES.PLAYER, roomCode, myMark: reply, player: getPlayer(reply) }));
+    if (reply === MARKS.O) {
+      setToast(createToast(TEXT.TOAST_JOINED_EXISTING));
+    }
   };
 
   const joinRoom = async (roomCode) => {
-    const player = getPlayer(MARKS.O);
-    const result = await roomsApi.joinRoom(roomCode, player);
-    if (!result.ok) {
-      throw new Error(roomError(result));
+    const reply = await servletApi.createGame(roomCode);
+    if (reply === SERVER_REPLY.ALREADY_STARTED) {
+      throw new Error(ERRORS.ROOM_FULL);
     }
-    const session = { room: result.data.room, myMark: MARKS.O, player, phase: PHASES.LOBBY, lobbyReady: true };
-    setGame((current) => startSession(current, session, current.keepScore));
+    assertMark(reply);
+    if (reply === MARKS.X) {
+      await servletApi.resetGame(roomCode);
+      throw new Error(ERRORS.NO_ROOM);
+    }
+    setGame(startSession({ role: ROLES.PLAYER, roomCode, myMark: MARKS.O, player: getPlayer(MARKS.O) }));
   };
 
   const watchRoom = async (roomCode) => {
-    const roomResult = await roomsApi.getRoom(roomCode);
-    if (!roomResult.ok) {
-      throw new Error(roomError(roomResult));
-    }
-    const { room } = roomResult.data;
-    if (room.status === ROOM_WAITING) {
+    const live = await findLiveRound(roomCode);
+    if (!live) {
       throw new Error(ERRORS.NO_LIVE_GAME);
     }
-    const boardResult = await gamesApi.getBoard(room.gameid);
-    if (!boardResult.ok) {
-      throw new Error(boardResult.msg);
+    const session = startSession({ role: ROLES.SPECTATOR, roomCode, myMark: null, player: NO_PLAYER });
+    const watching = enterRound(session, live.round);
+    setGame(applyBoard(watching, watching.key, live.cells));
+  };
+
+  const leaveGame = () => {
+    if (game.role === ROLES.PLAYER && game.phase !== PHASES.HOME) {
+      releaseRoom(game.roomCode, game.round);
     }
-    const session = { room, role: ROLES.SPECTATOR, player: NO_PLAYER, phase: PHASES.PLAYING };
-    setGame((current) => applyBoard(startSession(current, session, false), room.gameid, boardResult.data.board));
+    setGame(INITIAL_GAME);
   };
 
   const rejectCell = (index, message) => {
@@ -120,9 +185,20 @@ const useGame = (setToast) => {
     setToast(createToast(message, "error"));
   };
 
-  // Checks the move here first, then POST /games/save. The web service checks it again.
+  // POST /games/save for every move of this player. A failing save is shown once, not every move.
+  const saveMove = async (key, location) => {
+    const result = await recordMove({ key, player: game.player, symbol: game.myMark, location });
+    if (result.ok) {
+      setIsSaveFailing(false);
+    } else if (!isSaveFailing) {
+      setIsSaveFailing(true);
+      setToast(createToast(result.msg, "error"));
+    }
+  };
+
+  // Checks the move here first, then sends it to the move servlet, which answers with the new board.
   const playCell = async (index) => {
-    const { role, phase, isSending, cells, myMark, gameid, player, round } = game;
+    const { role, phase, isSending, cells, myMark, key } = game;
     if (role !== ROLES.PLAYER || isSending || phase === PHASES.LOBBY) {
       return;
     }
@@ -132,36 +208,62 @@ const useGame = (setToast) => {
       return;
     }
     setGame((current) => ({ ...current, isSending: true }));
-    const result = await gamesApi.saveMove({
-      gameid,
-      playerid: player.id,
-      playerName: player.name,
-      symbol: myMark,
-      location: index,
-      datesave: formatDateTime(new Date()),
-    });
-    setGame((current) => ({ ...current, isSending: false }));
-    if (!result.ok) {
-      rejectCell(index, result.msg);
-      return;
+    try {
+      const { x, y } = toCoordinates(index);
+      const reply = await servletApi.move(key, myMark, x, y);
+      if (reply === SERVER_REPLY.TAKEN) {
+        rejectCell(index, TEXT.TOAST_TAKEN);
+        return;
+      }
+      const nextCells = parseBoard(reply);
+      if (nextCells) {
+        saveMove(key, index);
+        setGame((current) => (current.phase === PHASES.PLAYING ? applyBoard(current, key, nextCells) : current));
+      }
+    } catch (requestError) {
+      setToast(createToast(requestError.message, "error"));
+    } finally {
+      setGame((current) => ({ ...current, isSending: false }));
     }
-    rememberRound(gameid, round);
-    const nextCells = cells.map((cell, cellIndex) => (cellIndex === index ? myMark : cell));
-    setGame((current) => applyBoard(current, gameid, nextCells));
   };
 
-  // The web service has one game per room, so the next round is played in a new room.
+  // Play again joins the next round of the same room. The first to press waits for the other.
   const playAgain = async () => {
+    const { phase, key, roomCode, round } = game;
+    if (phase !== PHASES.ROUND_OVER) {
+      return;
+    }
     try {
-      await createRoom(true);
+      const reply = await servletApi.createGame(roundKey(roomCode, round + 1));
+      assertMark(reply);
+      if (reply === MARKS.X) {
+        setGame((current) => updateIfStillOn(current, key, phase, { phase: PHASES.REMATCH_WAIT, resultVisible: false }));
+      } else {
+        setGame((current) => (isStillOn(current, key, phase) ? enterRound(current, round + 1) : current));
+      }
     } catch (error) {
       setToast(createToast(error.message, "error"));
     }
   };
 
-  const joinNextRoom = () => {
-    setGame((current) => ({ ...INITIAL_GAME, score: current.score, round: current.round, keepScore: true }));
-    setToast(createToast(TEXT.TOAST_JOIN_NEXT));
+  // Restart starts the next round now: join it first, then close this one so the opponent follows.
+  const restartRound = async () => {
+    const { role, phase, key, roomCode, round } = game;
+    if (role !== ROLES.PLAYER || phase !== PHASES.PLAYING) {
+      return;
+    }
+    setGame((current) => updateIfStillOn(current, key, phase, { phase: PHASES.RESTART_WAIT }));
+    try {
+      const reply = await servletApi.createGame(roundKey(roomCode, round + 1));
+      if (reply === MARKS.O) {
+        setGame((current) => (isStillOn(current, key, PHASES.RESTART_WAIT) ? enterRound(current, round + 1) : current));
+        return;
+      }
+      await servletApi.resetGame(key);
+    } catch (error) {
+      setGame((current) => updateIfStillOn(current, key, PHASES.RESTART_WAIT, { phase: PHASES.PLAYING }));
+      setToast(createToast(error.message, "error"));
+    }
   };
 
   return {
@@ -172,10 +274,10 @@ const useGame = (setToast) => {
     createRoom,
     joinRoom,
     watchRoom,
+    leaveGame,
     playCell,
     playAgain,
-    joinNextRoom,
-    leaveGame: () => setGame(INITIAL_GAME),
+    restartRound,
     dismissResult: () => setGame((current) => ({ ...current, resultVisible: false })),
   };
 };

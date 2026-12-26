@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { HOME_MODES, ROOM_CODE_LENGTH } from "../../../constants/game.js";
 import { FORM_TEXT, ROOM_CODE_LABEL, ROOM_CODE_PLACEHOLDER, TAB_LABELS, TEXT } from "../../../constants/text.js";
-import { normalizeRoomCode, validateRoomCode } from "../../../utils/roomCode.js";
+import { generateRoomCode, normalizeRoomCode, validateRoomCode } from "../../../utils/roomKey.js";
 import HistoryIcon from "./HistoryIcon.jsx";
 
 const RoomForm = ({ mode, onModeChange, onSubmit, onHistory }) => {
@@ -21,10 +21,15 @@ const RoomForm = ({ mode, onModeChange, onSubmit, onHistory }) => {
     setError("");
   };
 
+  const handleGenerate = () => {
+    setCode(generateRoomCode());
+    setError("");
+  };
+
   const handleSubmit = async (event) => {
     event.preventDefault();
     const roomCode = normalizeRoomCode(code);
-    const codeError = text.hasCodeInput ? validateRoomCode(roomCode) : "";
+    const codeError = validateRoomCode(roomCode);
     if (codeError) {
       setError(codeError);
       return;
@@ -58,30 +63,31 @@ const RoomForm = ({ mode, onModeChange, onSubmit, onHistory }) => {
       <form className="key-form" noValidate onSubmit={handleSubmit}>
         <h2 className="form-title">{text.title}</h2>
         <p className="form-description">{text.description}</p>
-        {text.hasCodeInput && (
-          <>
-            <label className="form-label" htmlFor="room-code-input">
-              {ROOM_CODE_LABEL}
-            </label>
-            <div className="input-row">
-              <input
-                id="room-code-input"
-                className={`key-input${error ? " has-error" : ""}`}
-                type="text"
-                value={code}
-                maxLength={ROOM_CODE_LENGTH}
-                size={1}
-                autoComplete="off"
-                spellCheck={false}
-                autoCapitalize="characters"
-                placeholder={ROOM_CODE_PLACEHOLDER}
-                aria-invalid={error !== ""}
-                aria-describedby="room-code-error"
-                onChange={handleCodeChange}
-              />
-            </div>
-          </>
-        )}
+        <label className="form-label" htmlFor="room-code-input">
+          {ROOM_CODE_LABEL}
+        </label>
+        <div className="input-row">
+          <input
+            id="room-code-input"
+            className={`key-input${error ? " has-error" : ""}`}
+            type="text"
+            value={code}
+            maxLength={ROOM_CODE_LENGTH}
+            size={1}
+            autoComplete="off"
+            spellCheck={false}
+            autoCapitalize="characters"
+            placeholder={ROOM_CODE_PLACEHOLDER}
+            aria-invalid={error !== ""}
+            aria-describedby="room-code-error"
+            onChange={handleCodeChange}
+          />
+          {text.allowGenerate && (
+            <button type="button" className="btn btn-secondary" onClick={handleGenerate}>
+              {text.generate}
+            </button>
+          )}
+        </div>
         <p id="room-code-error" className="form-error" role="alert">
           {error}
         </p>

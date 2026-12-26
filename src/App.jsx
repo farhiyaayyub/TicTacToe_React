@@ -2,8 +2,11 @@ import { useState } from "react";
 import Toast from "./components/Toast.jsx";
 import { HOME_MODES, PHASES, ROLES } from "./constants/game.js";
 import { TEXT } from "./constants/text.js";
+import EndedModal from "./features/game/components/EndedModal.jsx";
 import LeaveModal from "./features/game/components/LeaveModal.jsx";
+import RestartModal from "./features/game/components/RestartModal.jsx";
 import ResultModal from "./features/game/components/ResultModal.jsx";
+import WaitingModal from "./features/game/components/WaitingModal.jsx";
 import GameScreen from "./features/game/GameScreen.jsx";
 import useGame from "./features/game/hooks/useGame.js";
 import HistoryScreen from "./features/history/HistoryScreen.jsx";
@@ -17,9 +20,10 @@ const App = () => {
   const [toast, setToast] = useState(null);
   const [homeMode, setHomeMode] = useState(HOME_MODES[0]);
   const [isHistoryOpen, setIsHistoryOpen] = useState(false);
-  const [isLeaveOpen, setIsLeaveOpen] = useState(false);
+  const [confirming, setConfirming] = useState(null); // "leave" | "restart" | null
   const { game, outcome, shakingIndex, ...actions } = useGame(setToast);
   const { phase, role, resultVisible } = game;
+  const isSpectator = role === ROLES.SPECTATOR;
 
   const handleHomeSubmit = (mode, roomCode) => {
     if (mode === "join") {
@@ -28,7 +32,7 @@ const App = () => {
     if (mode === "watch") {
       return actions.watchRoom(roomCode);
     }
-    return actions.createRoom();
+    return actions.createRoom(roomCode);
   };
 
   const copyRoomCode = async (roomCode) => {
@@ -38,28 +42,33 @@ const App = () => {
 
   // A spectator leaves right away. A player is asked first.
   const requestLeave = () => {
-    if (role === ROLES.SPECTATOR) {
+    if (isSpectator) {
       actions.leaveGame();
     } else {
-      setIsLeaveOpen(true);
+      setConfirming("leave");
     }
   };
 
   const confirmLeave = () => {
-    setIsLeaveOpen(false);
+    setConfirming(null);
     actions.leaveGame();
   };
 
-  const joinNextRoom = () => {
-    actions.joinNextRoom();
-    setHomeMode("join");
+  const confirmRestart = () => {
+    setConfirming(null);
+    actions.restartRound();
   };
 
-  const isGameScreen = phase === PHASES.PLAYING || phase === PHASES.ROUND_OVER;
+  const isHome = phase === PHASES.HOME;
+  const isGameScreen = !isHome && phase !== PHASES.LOBBY;
+  // A confirm box only shows while it still makes sense, and covers the game's own modals.
+  const isLeaveOpen = confirming === "leave" && isGameScreen && phase !== PHASES.ENDED;
+  const isRestartOpen = confirming === "restart" && phase === PHASES.PLAYING;
+  const showsGameModal = !isLeaveOpen && !isRestartOpen;
 
   return (
     <main id="app-container" className="app">
-      {phase === PHASES.HOME && !isHistoryOpen && (
+      {isHome && !isHistoryOpen && (
         <HomeScreen
           mode={homeMode}
           onModeChange={setHomeMode}
@@ -68,7 +77,7 @@ const App = () => {
         />
       )}
 
-      {phase === PHASES.HOME && isHistoryOpen && <HistoryScreen onBack={() => setIsHistoryOpen(false)} />}
+      {isHome && isHistoryOpen && <HistoryScreen onBack={() => setIsHistoryOpen(false)} />}
 
       {phase === PHASES.LOBBY && (
         <LobbyScreen
@@ -88,22 +97,30 @@ const App = () => {
           onCellClick={actions.playCell}
           onShakeEnd={actions.clearShake}
           onCopy={copyRoomCode}
+          onRestart={() => setConfirming("restart")}
           onLeave={requestLeave}
         />
       )}
 
-      {phase === PHASES.ROUND_OVER && resultVisible && !isLeaveOpen && (
+      {showsGameModal && phase === PHASES.ROUND_OVER && resultVisible && (
         <ResultModal
           game={game}
           outcome={outcome}
           onPlayAgain={actions.playAgain}
-          onJoinNext={joinNextRoom}
           onLeave={requestLeave}
           onKeepWatching={actions.dismissResult}
         />
       )}
+      {showsGameModal && phase === PHASES.REMATCH_WAIT && (
+        <WaitingModal title={TEXT.REMATCH_TITLE} message={TEXT.REMATCH_MSG} onLeave={actions.leaveGame} />
+      )}
+      {showsGameModal && phase === PHASES.RESTART_WAIT && (
+        <WaitingModal title={TEXT.RESTART_TITLE} message={TEXT.RESTART_MSG} onLeave={actions.leaveGame} />
+      )}
+      {phase === PHASES.ENDED && <EndedModal isSpectator={isSpectator} onBackHome={actions.leaveGame} />}
 
-      {isLeaveOpen && <LeaveModal onStay={() => setIsLeaveOpen(false)} onLeave={confirmLeave} />}
+      {isLeaveOpen && <LeaveModal onStay={() => setConfirming(null)} onLeave={confirmLeave} />}
+      {isRestartOpen && <RestartModal onCancel={() => setConfirming(null)} onRestart={confirmRestart} />}
 
       <Toast toast={toast} />
     </main>

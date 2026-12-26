@@ -4,7 +4,6 @@ import { ERRORS } from "../constants/text.js";
 const STATUS_MESSAGES = Object.freeze({
   400: ERRORS.BAD_REQUEST,
   404: ERRORS.NOT_FOUND,
-  409: ERRORS.CONFLICT,
   500: ERRORS.SERVER_ERROR,
 });
 
