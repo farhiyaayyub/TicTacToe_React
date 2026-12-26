@@ -1,13 +1,19 @@
 # Tic Tac Toe (React)
 
-Two-player online Tic Tac Toe, converted from the vanilla JavaScript version to **React 19 + Vite**. it creates and joins rooms, saves
-every move with `POST /games/save` and reads the game history.
+Two-player online Tic Tac Toe, converted from the vanilla JavaScript version to **React 19 + Vite**.
+Like the vanilla version, it talks to two servers:
+
+- the **Payara game servlets** (`createGame`, `move`, `reset`, `check`, `board`) keep the two players
+  in sync, and
+- the **Tic Tac Toe web service** saves every move (`POST /games/save`) and shows the game history.
 
 ## Run it
 
-1. Start the Spring Boot web service on port 8081
-   (`http://localhost:8081/api/v1/health` returns `{"msg":"OK"}`).
-2. Create your `.env` from the example and install the packages:
+1. Start Payara 5 with the `tictactoe` app (the game servlets) on port 8080:
+   `http://localhost:8080/tictactoe/tictactoeserver/check?key=TEST1234` answers `false`.
+2. Start the Tic Tac Toe web service on port 8081 (the Java 8 one on Payara or the Spring Boot one):
+   `http://localhost:8081/api/v1/health` answers `{"msg":"OK"}`.
+3. Create your `.env` from the example, install the packages and start Vite:
 
    ```bash
    cp .env.example .env
@@ -15,8 +21,7 @@ every move with `POST /games/save` and reads the game history.
    npm run dev
    ```
 
-3. Open the address Vite prints (usually `http://localhost:5173`) in **two windows** to play
-   against yourself, or on two computers.
+4. Open the address Vite prints (usually `http://localhost:5173`) in **two windows or two browsers**.
 
 `npm run build` makes the production files in `dist/` (not committed). `npm run preview` serves them.
 
@@ -24,69 +29,71 @@ every move with `POST /games/save` and reads the game history.
 
 | Variable | Example | Meaning |
 |----------|---------|---------|
-| `VITE_API_BASE_URL` | `/api/v1` | Base path the browser uses for the web service |
-| `VITE_API_PROXY_TARGET` | `http://localhost:8081` | Where the Vite server forwards `/api` |
+| `VITE_API_BASE_URL` | `/api/v1` | Base path of the web service, as the browser calls it |
+| `VITE_API_PROXY_TARGET` | `http://localhost:8081` | Where Vite forwards `/api` |
+| `VITE_SERVLET_BASE_URL` | `/tictactoe/tictactoeserver` | Base path of the game servlets |
+| `VITE_SERVLET_PROXY_TARGET` | `http://localhost:8080` | Where Vite forwards `/tictactoe` |
 
-`.env` is ignored by git. Only `.env.example` is committed. The Vite dev server proxies `/api` to the
-web service, so the browser only sees one origin and no CORS change is needed on the web service.
+`.env` is ignored by git. Only `.env.example` is committed. The Vite dev server proxies both paths,
+so the browser only sees one origin and neither server needs a CORS change.
+
+## How to play
+
+1. **Create**: type your own room code (8 characters, 0-9 and A-F) or press *Generate*. You are
+   Player 1 (X). A code that was already used for a saved game is refused.
+2. **Share**: your friend presses *Join* and types the code (Player 2, O).
+3. **Lobby**: the game starts once both players are in.
+4. **Play**: take turns. Three in a row wins. A full board is a draw.
+5. **Next**: *Play again* starts the next round in the same room and the scores add up. *Restart*
+   clears the board mid-round. *Leave* (or closing the tab) ends the game and the opponent sees
+   *Opponent left*.
+6. **Watch**: anyone can press *Watch* and type the code to see the game live.
+7. **History**: your games (newest first, 5 per page), search by room code, and *View* to see the
+   moves in ascending `datesave` order with a replay.
 
 ## Web service calls
 
 | When | Call |
 |------|------|
-| Create a room | `POST /rooms` (you are Player 1, X; the web service makes the room code) |
-| Join a room | `POST /rooms/{roomcode}/join` (you are Player 2, O) |
-| Watch a room | `GET /rooms/{roomcode}` then `GET /games/{gameid}/board` |
-| Lobby | `GET /rooms/{roomcode}` every second until Player 2 is in |
 | After every move | `POST /games/save` with `gameid`, `playerid`, `playerName`, `symbol`, `location`, `datesave` |
-| During the game | `GET /games/{gameid}/board` every second to see the opponent's move |
-| History | `GET /players/{playerid}/games?page=&limit=5` (Player 1 and Player 2 tabs) |
-| History, search | `GET /rooms/{roomcode}` |
-| History, View | `GET /games/{gameid}`, shown in ascending `datesave` order with a replay |
+| History, your games | `GET /players/{playerid}/games` for Player 1 and Player 2 of this browser |
+| History, View | `GET /games/{gameid}`, moves in ascending `datesave` order |
+| History, search | `GET /games/{gameid}` for round 1, 2, 3 ... of the room |
+| Create a room | `GET /games/{gameid}` to refuse a code that already has saved moves |
 
-Every error from the web service (`400`, `404`, `409`, `500`) is shown in the UI with its `msg` and
-reason, for example *"Record could not be saved. The cell is already taken."* When the web service
-cannot be reached, the app says so.
-
-## Changes from the vanilla version
-
-The vanilla version kept the two players in sync with Payara servlets. The React version uses the
-Spring Boot web service instead, so a few things work differently:
-
-- The room code is made by the web service (no typing your own code or *Generate*).
-- The web service has one game per room. **Play again** makes a new room for the next round and keeps
-  the score. The opponent presses **Join new room** and types the new code.
-- **Restart** mid-round is not available, and the opponent is not told when you leave.
+The `gameid` is a UUID version 5 made from the room code and round, so both players save to the
+same game. Every error (`400`, `404`, `500`) shows the message from the web service in the UI.
 
 ## Project structure
 
 ```
 src/
 ├── main.jsx                 renders <App /> in StrictMode
-├── App.jsx                  shared state (home tab, history, leave modal, toast); shows one screen
+├── App.jsx                  shared state (home tab, history, confirm boxes, toast); shows one screen
 ├── config.js                settings from .env
 ├── api/
-│   ├── client.js            fetch, JSON and error messages
-│   ├── roomsApi.js          POST /rooms, POST /rooms/{code}/join, GET /rooms/{code}
-│   ├── gamesApi.js          POST /games/save, GET /games/{id}/board, GET /games/{id}
-│   └── playersApi.js        GET /players/{id}/games
+│   ├── client.js            fetch, JSON and error messages for the web service
+│   ├── gamesApi.js          POST /games/save, GET /games/{id}
+│   ├── playersApi.js        GET /players/{id}/games
+│   └── servletApi.js        the Payara game servlets
 ├── components/              shared: Board, Mark, PlayerCard, Scoreboard, Modal, Toast
 ├── features/
 │   ├── home/                HomeScreen + HomeHero, RoomForm, HowToPlay, HowToPlayModal
 │   ├── lobby/               LobbyScreen
-│   ├── game/                GameScreen + TopBar, TurnBanner, GameActions, ResultModal, LeaveModal
-│   │   ├── hooks/useGame.js rooms, polling, saving moves
+│   ├── game/                GameScreen + TopBar, TurnBanner, GameActions and the modals
+│   │   ├── hooks/useGame.js the game: rooms, moves, play again, restart, leave
+│   │   ├── gameSync.js      one poll of the servlets (what changed)
 │   │   ├── gameState.js     plain functions that return the next game state
-│   │   └── gameView.js      text and scores shown on the game screen
-│   └── history/             HistoryScreen + GamesTable, MovesTable, ReplayBoard, RoomSearchForm, PlayerTabs
-│       └── hooks/           usePlayerGames, useGameMoves, useReplay
+│   │   ├── gameView.js      text and scores shown on the game screen
+│   │   └── moveRecorder.js  saves each move to the web service
+│   └── history/             HistoryScreen + GamesTable, MovesTable, ReplayBoard, RoomSearchForm
+│       └── hooks/           useMyGames, useGameMoves, useReplay
 ├── constants/               game values and all UI text
-├── utils/                   game rules, dates, room codes, local storage, polling
-├── styles/                  the chalkboard CSS from the vanilla version
+├── utils/                   game rules, room keys, game ids, dates, local storage, polling
+├── styles/                  the CSS of the vanilla version
 └── assets/                  font and background image
 ```
 
-Like the layers of the Spring Boot web service: `api/` is the only place that calls the web service,
-hooks hold the state and logic, and components only show data and call the handlers they get as props.
-
-Function components and the `useState` and `useEffect` hooks only. One component per file.
+`api/` is the only place that calls a server, hooks hold the state and logic, and components only
+show data and call the handlers they get as props. Function components and the `useState` and
+`useEffect` hooks only. One component per file.
