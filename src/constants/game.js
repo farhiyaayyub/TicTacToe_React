@@ -64,3 +64,5 @@ export const MAX_FAILED_POLLS = 3;
 export const MAX_MISSED_POLLS = 8;
 
 export const HISTORY_PAGE_SIZE = 5;
+// History asks for all games of a player in one call, then shows them 5 per page like the vanilla app.
+export const HISTORY_FETCH_LIMIT = 500;

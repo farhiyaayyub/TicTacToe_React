@@ -84,9 +84,9 @@ export const TEXT = Object.freeze({
 
   HISTORY_TITLE: "Game History",
   BACK: "← Back",
-  HISTORY_SUBTITLE: "Your saved games in the order they were played. Each round is one game.",
+  HISTORY_SUBTITLE: "Your saved games, newest first. Each round is one game.",
   HISTORY_MY_GAMES: "Your games",
-  HISTORY_NO_GAMES: "No saved games for this player yet.",
+  HISTORY_NO_GAMES: "No saved games in this browser yet.",
   HISTORY_ROOM_GAMES: (code) => `Room ${code}`,
   HISTORY_SHOW_MINE: "Show your games",
   HISTORY_ALL_GAMES: "← All games",

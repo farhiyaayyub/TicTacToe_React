@@ -24,6 +24,7 @@ export function getPlayer(mark) {
   return { id, name: NAMES[mark] };
 }
 
-export function getSavedPlayerId(mark) {
-  return readIds()[mark] || "";
+// The playerids of this browser (Player 1 and Player 2), for History.
+export function getSavedPlayerIds() {
+  return Object.values(readIds()).filter(Boolean);
 }
