@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
-import * as gamesApi from "../api/gamesApi.js";
-import * as roomsApi from "../api/roomsApi.js";
+import * as gamesApi from "../../../api/gamesApi.js";
+import * as roomsApi from "../../../api/roomsApi.js";
 import {
   LOBBY_READY_MS,
   MARKS,
@@ -12,14 +12,14 @@ import {
   RESULT_DELAY_MS,
   ROLES,
   ROOM_WAITING,
-} from "../constants/game.js";
-import { ERRORS, TEXT } from "../constants/text.js";
-import { formatDateTime } from "../utils/dates.js";
-import { rememberRound } from "../utils/gameRounds.js";
-import { createEmptyBoard, getMoveError, getOutcome, isSameBoard } from "../utils/gameRules.js";
-import { addResult } from "../utils/gameView.js";
-import { getPlayer } from "../utils/players.js";
-import { createToast } from "../utils/toast.js";
+} from "../../../constants/game.js";
+import { ERRORS, TEXT } from "../../../constants/text.js";
+import { formatDateTime } from "../../../utils/dates.js";
+import { rememberRound } from "../../../utils/gameRounds.js";
+import { createEmptyBoard, getMoveError, getOutcome, isSameBoard } from "../../../utils/gameRules.js";
+import { addResult } from "../gameView.js";
+import { getPlayer } from "../../../utils/players.js";
+import { createToast } from "../../../utils/toast.js";
 
 const INITIAL_GAME = Object.freeze({
   role: ROLES.PLAYER,

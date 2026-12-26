@@ -1,6 +1,6 @@
-import { MARKS, OUTCOME, PHASES, ROLES } from "../constants/game.js";
-import { TEXT } from "../constants/text.js";
-import { getNextMark } from "./gameRules.js";
+import { MARKS, OUTCOME, PHASES, ROLES } from "../../constants/game.js";
+import { TEXT } from "../../constants/text.js";
+import { getNextMark } from "../../utils/gameRules.js";
 
 // The score is kept as "me" and "opponent", because a player can be X in one room and O in the next.
 // A spectator has no side, so "me" is X for them.

@@ -1,13 +1,13 @@
-import Board from "../components/Board.jsx";
-import GameActions from "../components/GameActions.jsx";
-import Scoreboard from "../components/Scoreboard.jsx";
-import TopBar from "../components/TopBar.jsx";
-import TurnBanner from "../components/TurnBanner.jsx";
-import { ROLES } from "../constants/game.js";
-import { getNextMark } from "../utils/gameRules.js";
-import { getScoreboardPlayers, getTurnInfo, isLive, isMyTurn } from "../utils/gameView.js";
+import Board from "../../components/Board.jsx";
+import GameActions from "./components/GameActions.jsx";
+import Scoreboard from "../../components/Scoreboard.jsx";
+import TopBar from "./components/TopBar.jsx";
+import TurnBanner from "./components/TurnBanner.jsx";
+import { ROLES } from "../../constants/game.js";
+import { getNextMark } from "../../utils/gameRules.js";
+import { getScoreboardPlayers, getTurnInfo, isLive, isMyTurn } from "./gameView.js";
 
-const GamePage = ({ game, outcome, shakingIndex, onCellClick, onShakeEnd, onCopy, onLeave }) => {
+const GameScreen = ({ game, outcome, shakingIndex, onCellClick, onShakeEnd, onCopy, onLeave }) => {
   const isSpectator = game.role === ROLES.SPECTATOR;
 
   return (
@@ -33,4 +33,4 @@ const GamePage = ({ game, outcome, shakingIndex, onCellClick, onShakeEnd, onCopy
   );
 };
 
-export default GamePage;
+export default GameScreen;

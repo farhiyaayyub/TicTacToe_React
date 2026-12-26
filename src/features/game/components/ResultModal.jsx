@@ -1,8 +1,8 @@
-import { ROLES } from "../constants/game.js";
-import { TEXT } from "../constants/text.js";
-import { getResultText, getScoreboardPlayers } from "../utils/gameView.js";
-import Modal from "./Modal.jsx";
-import Scoreboard from "./Scoreboard.jsx";
+import { ROLES } from "../../../constants/game.js";
+import { TEXT } from "../../../constants/text.js";
+import { getResultText, getScoreboardPlayers } from "../gameView.js";
+import Modal from "../../../components/Modal.jsx";
+import Scoreboard from "../../../components/Scoreboard.jsx";
 
 const ResultModal = ({ game, outcome, onPlayAgain, onJoinNext, onLeave, onKeepWatching }) => {
   const buttons =

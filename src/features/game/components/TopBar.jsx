@@ -1,4 +1,4 @@
-import { TEXT } from "../constants/text.js";
+import { TEXT } from "../../../constants/text.js";
 
 const TopBar = ({ roomCode, round, isSpectator, onCopy }) => {
   const roundText = `${TEXT.ROUND} ${round}`;

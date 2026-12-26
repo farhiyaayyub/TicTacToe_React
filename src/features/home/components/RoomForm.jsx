@@ -1,7 +1,7 @@
 import { useState } from "react";
-import { HOME_MODES, ROOM_CODE_LENGTH } from "../constants/game.js";
-import { FORM_TEXT, ROOM_CODE_LABEL, ROOM_CODE_PLACEHOLDER, TAB_LABELS, TEXT } from "../constants/text.js";
-import { normalizeRoomCode, validateRoomCode } from "../utils/roomCode.js";
+import { HOME_MODES, ROOM_CODE_LENGTH } from "../../../constants/game.js";
+import { FORM_TEXT, ROOM_CODE_LABEL, ROOM_CODE_PLACEHOLDER, TAB_LABELS, TEXT } from "../../../constants/text.js";
+import { normalizeRoomCode, validateRoomCode } from "../../../utils/roomCode.js";
 import HistoryIcon from "./HistoryIcon.jsx";
 
 const RoomForm = ({ mode, onModeChange, onSubmit, onHistory }) => {

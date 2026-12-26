@@ -1,4 +1,4 @@
-import { TEXT } from "../constants/text.js";
+import { TEXT } from "../../../constants/text.js";
 
 const GameActions = ({ isSpectator, onLeave }) => {
   return (

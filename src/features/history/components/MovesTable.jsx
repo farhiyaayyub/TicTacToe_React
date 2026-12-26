@@ -1,5 +1,5 @@
-import { TEXT } from "../constants/text.js";
-import { getPlayerName } from "../utils/players.js";
+import { TEXT } from "../../../constants/text.js";
+import { getPlayerName } from "../../../utils/players.js";
 
 const COLUMNS = [TEXT.COL_NUMBER, TEXT.COL_PLAYER, TEXT.COL_SYMBOL, TEXT.COL_CELL, TEXT.COL_DATE];
 

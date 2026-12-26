@@ -1,17 +1,17 @@
 import { useEffect, useState } from "react";
-import { getGameMoves } from "../api/gamesApi.js";
-import { getPlayerGames } from "../api/playersApi.js";
-import { getRoom } from "../api/roomsApi.js";
-import GamesTable from "../components/GamesTable.jsx";
-import MovesTable from "../components/MovesTable.jsx";
-import ReplayBoard from "../components/ReplayBoard.jsx";
-import { HISTORY_PAGE_SIZE, MARKS, ROOM_CODE_LENGTH } from "../constants/game.js";
-import { TEXT } from "../constants/text.js";
-import useReplay from "../hooks/useReplay.js";
-import { sortByDateSave } from "../utils/dates.js";
-import { readRounds } from "../utils/gameRounds.js";
-import { getPlayerName, getSavedPlayerId } from "../utils/players.js";
-import { normalizeRoomCode, roomCodeOf, validateRoomCode } from "../utils/roomCode.js";
+import { getGameMoves } from "../../api/gamesApi.js";
+import { getPlayerGames } from "../../api/playersApi.js";
+import { getRoom } from "../../api/roomsApi.js";
+import GamesTable from "./components/GamesTable.jsx";
+import MovesTable from "./components/MovesTable.jsx";
+import ReplayBoard from "./components/ReplayBoard.jsx";
+import { HISTORY_PAGE_SIZE, MARKS, ROOM_CODE_LENGTH } from "../../constants/game.js";
+import { TEXT } from "../../constants/text.js";
+import useReplay from "./hooks/useReplay.js";
+import { sortByDateSave } from "../../utils/dates.js";
+import { readRounds } from "../../utils/gameRounds.js";
+import { getPlayerName, getSavedPlayerId } from "../../utils/players.js";
+import { normalizeRoomCode, roomCodeOf, validateRoomCode } from "../../utils/roomCode.js";
 
 const LIST_MODES = Object.freeze({ MINE: "mine", ROOM: "room" });
 const EMPTY_LIST = Object.freeze({ games: [], total: 0, message: "" });
@@ -25,7 +25,7 @@ function getMovesTitle(game) {
   return game.round ? TEXT.HISTORY_ROUND_MOVES(game.room, game.round) : TEXT.HISTORY_ROOM_MOVES(game.room);
 }
 
-const HistoryPage = ({ onBack }) => {
+const HistoryScreen = ({ onBack }) => {
   const [listMode, setListMode] = useState(LIST_MODES.MINE);
   const [playerMark, setPlayerMark] = useState(MARKS.X);
   const [page, setPage] = useState(1);
@@ -251,4 +251,4 @@ const HistoryPage = ({ onBack }) => {
   );
 };
 
-export default HistoryPage;
+export default HistoryScreen;

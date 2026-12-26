@@ -1,4 +1,4 @@
-import { TEXT } from "../constants/text.js";
+import { TEXT } from "../../../constants/text.js";
 
 const NO_VALUE = "—";
 const COLUMNS = [TEXT.COL_ROOM, TEXT.COL_ROUND, TEXT.COL_GAME];

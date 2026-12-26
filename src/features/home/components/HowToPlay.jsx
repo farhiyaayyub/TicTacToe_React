@@ -1,4 +1,4 @@
-import { HOW_TO_PLAY_STEPS } from "../constants/text.js";
+import { HOW_TO_PLAY_STEPS } from "../../../constants/text.js";
 
 const HowToPlay = () => {
   return (

@@ -1,7 +1,7 @@
-import PlayerCard from "../components/PlayerCard.jsx";
-import { MARKS } from "../constants/game.js";
-import { TEXT } from "../constants/text.js";
-import { getPlayerName } from "../utils/players.js";
+import PlayerCard from "../../components/PlayerCard.jsx";
+import { MARKS } from "../../constants/game.js";
+import { TEXT } from "../../constants/text.js";
+import { getPlayerName } from "../../utils/players.js";
 
 function getSlot(mark, myMark, isReady) {
   const you = mark === myMark ? ` (${TEXT.YOU})` : "";
@@ -12,7 +12,7 @@ function getSlot(mark, myMark, isReady) {
   };
 }
 
-const LobbyPage = ({ roomCode, myMark, lobbyReady, onCopy, onCancel }) => {
+const LobbyScreen = ({ roomCode, myMark, lobbyReady, onCopy, onCancel }) => {
   const isGuestIn = lobbyReady || myMark === MARKS.O;
 
   return (
@@ -47,4 +47,4 @@ const LobbyPage = ({ roomCode, myMark, lobbyReady, onCopy, onCancel }) => {
   );
 };
 
-export default LobbyPage;
+export default LobbyScreen;

@@ -1,6 +1,6 @@
-import { TEXT } from "../constants/text.js";
-import { boardFromMoves, getOutcome } from "../utils/gameRules.js";
-import Board from "./Board.jsx";
+import { TEXT } from "../../../constants/text.js";
+import { boardFromMoves, getOutcome } from "../../../utils/gameRules.js";
+import Board from "../../../components/Board.jsx";
 
 function getReplayStatus(step, total) {
   if (step === 0) {

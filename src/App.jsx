@@ -1,15 +1,15 @@
 import { useState } from "react";
-import HowToPlay from "./components/HowToPlay.jsx";
+import HowToPlay from "./features/home/components/HowToPlay.jsx";
 import Modal from "./components/Modal.jsx";
-import ResultModal from "./components/ResultModal.jsx";
+import ResultModal from "./features/game/components/ResultModal.jsx";
 import Toast from "./components/Toast.jsx";
 import { HOME_MODES, PHASES, ROLES } from "./constants/game.js";
 import { TEXT } from "./constants/text.js";
-import useGame from "./hooks/useGame.js";
-import GamePage from "./pages/GamePage.jsx";
-import HistoryPage from "./pages/HistoryPage.jsx";
-import HomePage from "./pages/HomePage.jsx";
-import LobbyPage from "./pages/LobbyPage.jsx";
+import useGame from "./features/game/hooks/useGame.js";
+import GameScreen from "./features/game/GameScreen.jsx";
+import HistoryScreen from "./features/history/HistoryScreen.jsx";
+import HomeScreen from "./features/home/HomeScreen.jsx";
+import LobbyScreen from "./features/lobby/LobbyScreen.jsx";
 import { copyText } from "./utils/clipboard.js";
 import { createToast } from "./utils/toast.js";
 
@@ -73,7 +73,7 @@ const App = () => {
   return (
     <main id="app-container" className="app">
       {game.phase === PHASES.HOME && !isHistoryOpen && (
-        <HomePage
+        <HomeScreen
           mode={homeMode}
           onModeChange={setHomeMode}
           onSubmit={handleHomeSubmit}
@@ -82,10 +82,10 @@ const App = () => {
         />
       )}
 
-      {game.phase === PHASES.HOME && isHistoryOpen && <HistoryPage onBack={() => setIsHistoryOpen(false)} />}
+      {game.phase === PHASES.HOME && isHistoryOpen && <HistoryScreen onBack={() => setIsHistoryOpen(false)} />}
 
       {game.phase === PHASES.LOBBY && (
-        <LobbyPage
+        <LobbyScreen
           roomCode={game.roomCode}
           myMark={game.myMark}
           lobbyReady={game.lobbyReady}
@@ -95,7 +95,7 @@ const App = () => {
       )}
 
       {isGameScreen && (
-        <GamePage
+        <GameScreen
           game={game}
           outcome={outcome}
           shakingIndex={shakingIndex}
