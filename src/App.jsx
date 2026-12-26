@@ -1,6 +1,6 @@
 import { useState } from "react";
 import Toast from "./components/Toast.jsx";
-import { HOME_MODES, PHASES, ROLES } from "./constants/game.js";
+import { CONFIRM, HOME_MODES, PHASES, ROLES } from "./constants/game.js";
 import { TEXT } from "./constants/text.js";
 import EndedModal from "./features/game/components/EndedModal.jsx";
 import LeaveModal from "./features/game/components/LeaveModal.jsx";
@@ -15,12 +15,11 @@ import LobbyScreen from "./features/lobby/LobbyScreen.jsx";
 import { copyText } from "./utils/clipboard.js";
 import { createToast } from "./utils/toast.js";
 
-// App holds the state the screens share and shows one screen at a time, based on the game phase.
 const App = () => {
   const [toast, setToast] = useState(null);
   const [homeMode, setHomeMode] = useState(HOME_MODES[0]);
   const [isHistoryOpen, setIsHistoryOpen] = useState(false);
-  const [confirming, setConfirming] = useState(null); // "leave" | "restart" | null
+  const [confirming, setConfirming] = useState(null);
   const { game, outcome, shakingIndex, ...actions } = useGame(setToast);
   const { phase, role, resultVisible } = game;
   const isSpectator = role === ROLES.SPECTATOR;
@@ -40,12 +39,11 @@ const App = () => {
     setToast(createToast(TEXT.COPIED));
   };
 
-  // A spectator leaves right away. A player is asked first.
   const requestLeave = () => {
     if (isSpectator) {
       actions.leaveGame();
     } else {
-      setConfirming("leave");
+      setConfirming(CONFIRM.LEAVE);
     }
   };
 
@@ -61,9 +59,8 @@ const App = () => {
 
   const isHome = phase === PHASES.HOME;
   const isGameScreen = !isHome && phase !== PHASES.LOBBY;
-  // A confirm box only shows while it still makes sense, and covers the game's own modals.
-  const isLeaveOpen = confirming === "leave" && isGameScreen && phase !== PHASES.ENDED;
-  const isRestartOpen = confirming === "restart" && phase === PHASES.PLAYING;
+  const isLeaveOpen = confirming === CONFIRM.LEAVE && isGameScreen && phase !== PHASES.ENDED;
+  const isRestartOpen = confirming === CONFIRM.RESTART && phase === PHASES.PLAYING;
   const showsGameModal = !isLeaveOpen && !isRestartOpen;
 
   return (
@@ -97,7 +94,7 @@ const App = () => {
           onCellClick={actions.playCell}
           onShakeEnd={actions.clearShake}
           onCopy={copyRoomCode}
-          onRestart={() => setConfirming("restart")}
+          onRestart={() => setConfirming(CONFIRM.RESTART)}
           onLeave={requestLeave}
         />
       )}

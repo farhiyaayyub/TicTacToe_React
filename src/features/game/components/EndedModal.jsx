@@ -1,7 +1,6 @@
 import Modal from "../../../components/Modal.jsx";
 import { TEXT } from "../../../constants/text.js";
 
-// Shown when the opponent left (or, for a spectator, when the players left the room).
 const EndedModal = ({ isSpectator, onBackHome }) => {
   return (
     <Modal

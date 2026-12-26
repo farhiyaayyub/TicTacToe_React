@@ -18,8 +18,6 @@ function bytesToUuid(bytes) {
   }).join("-");
 }
 
-// A UUID version 5 made from the round key, so both players save to the same gameid without
-// asking the server, and the same room and round always give the same gameid.
 export async function gameIdFor(key) {
   const name = new TextEncoder().encode(key);
   const namespace = uuidToBytes(GAME_ID_NAMESPACE);

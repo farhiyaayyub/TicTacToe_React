@@ -15,7 +15,6 @@ async function readJson(response) {
   }
 }
 
-// Every error from the web service has the body {"msg": "...", "errors": ["..."]}.
 function toErrorMessage(status, data) {
   if (!data || !data.msg) {
     return STATUS_MESSAGES[status] || ERRORS.UNEXPECTED;
@@ -24,7 +23,6 @@ function toErrorMessage(status, data) {
   return `${data.msg}${reason}`;
 }
 
-// Never throws: returns { ok, status, data, msg } so every screen can show the error in the UI.
 async function request(path, options = {}) {
   let response;
   try {

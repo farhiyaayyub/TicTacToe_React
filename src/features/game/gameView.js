@@ -2,8 +2,6 @@ import { MARKS, OUTCOME, PHASES, ROLES } from "../../constants/game.js";
 import { TEXT } from "../../constants/text.js";
 import { getNextMark } from "../../utils/gameRules.js";
 
-// What the game screen shows for the current state: names, scores, turn text and result text.
-
 export function getPlayerLabel(game, mark) {
   if (game.role === ROLES.SPECTATOR) {
     return mark === MARKS.X ? TEXT.PLAYER_ONE : TEXT.PLAYER_TWO;

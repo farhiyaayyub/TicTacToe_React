@@ -3,8 +3,6 @@ import { readJson, writeJson } from "./storage.js";
 
 const GAME_ROOMS_KEY = "ttt-game-rooms";
 
-// Remembers the round key of every game saved from this browser, because a gameid alone
-// cannot be turned back into its room code and round.
 export function rememberGame(gameid, key) {
   const rooms = readGameRooms();
   if (rooms[gameid] === key) {

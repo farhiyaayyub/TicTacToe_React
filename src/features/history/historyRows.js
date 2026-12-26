@@ -5,14 +5,10 @@ import { gameIdFor } from "../../utils/gameId.js";
 import { readGameRooms } from "../../utils/gameRooms.js";
 import { roomOf, roundKey, roundOf } from "../../utils/roomKey.js";
 
-// One row of the games table. The room and round come from this browser (a gameid cannot be
-// turned back into them), so a game saved somewhere else shows a dash.
 function toGameRow(gameid, key) {
   return { gameid, room: key ? roomOf(key) : null, round: key ? roundOf(key) : null };
 }
 
-// Your games: GET /players/{playerid}/games for Player 1 and Player 2 of this browser, newest first.
-// A 404 means that player has no saved games yet.
 export async function findPlayerGames(playerIds) {
   const savedIds = [];
   for (const playerId of playerIds) {
@@ -36,8 +32,6 @@ function hasMoves(result) {
   return result.ok && result.data.list.length > 0;
 }
 
-// Search by room code: the gameid comes from the room code and round, so work out the gameid of
-// round 1, 2, 3 ... and call GET /games/{gameid} for each. Stops after 3 empty rounds in a row.
 export async function findRoomGames(roomCode) {
   const games = [];
   let emptyRounds = 0;

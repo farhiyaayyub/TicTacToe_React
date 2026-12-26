@@ -9,7 +9,8 @@ export function readJson(key) {
 export function writeJson(key, value) {
   try {
     localStorage.setItem(key, JSON.stringify(value));
+    return true;
   } catch {
-    // Storage can be full or blocked (private window). The game still works without it.
+    return false;
   }
 }

@@ -4,7 +4,6 @@ export function createEmptyBoard() {
   return new Array(CELL_COUNT).fill(EMPTY);
 }
 
-// The servlets send the board as text, for example "X:O::X::::". Returns null for any other reply.
 export function parseBoard(boardText) {
   const parts = String(boardText).split(BOARD_SEPARATOR);
   if (parts.length < CELL_COUNT) {
@@ -22,7 +21,6 @@ function countMarks(cells, mark) {
   return cells.filter((cell) => cell === mark).length;
 }
 
-// X always goes first, then the marks alternate.
 export function getNextMark(cells) {
   return countMarks(cells, MARKS.X) === countMarks(cells, MARKS.O) ? MARKS.X : MARKS.O;
 }
@@ -62,7 +60,6 @@ export function toCoordinates(index) {
   return { x: index % BOARD_SIZE, y: Math.floor(index / BOARD_SIZE) };
 }
 
-// The board after the first `step` moves, used by the replay.
 export function boardFromMoves(moves, step) {
   const cells = createEmptyBoard();
   moves.slice(0, step).forEach((move) => {

@@ -14,7 +14,6 @@ export function getPlayerName(mark) {
   return NAMES[mark];
 }
 
-// One playerid per seat, kept in this browser, so two windows of the same browser can play X and O.
 export function getPlayer(mark) {
   const ids = readIds();
   const id = ids[mark] || crypto.randomUUID();
@@ -24,7 +23,6 @@ export function getPlayer(mark) {
   return { id, name: NAMES[mark] };
 }
 
-// The playerids of this browser (Player 1 and Player 2), for History.
 export function getSavedPlayerIds() {
   return Object.values(readIds()).filter(Boolean);
 }

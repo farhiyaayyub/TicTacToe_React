@@ -1,4 +1,3 @@
-// Opens the <dialog> as a modal as soon as React puts it on the page.
 function openDialog(dialog) {
   if (dialog && !dialog.open) {
     dialog.showModal();

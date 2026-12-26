@@ -17,7 +17,6 @@ const MovesTable = ({ moves, currentStep }) => {
       </thead>
       <tbody>
         {moves.map((move, index) => (
-          // A cell can be played only once in a game, so the location is a stable key.
           <tr
             key={move.location}
             className={`is-${move.symbol.toLowerCase()}${index === currentStep - 1 ? " is-current" : ""}`}

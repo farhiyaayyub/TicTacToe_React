@@ -1,7 +1,6 @@
 import { useEffect, useState } from "react";
 import { REPLAY_STEP_MS } from "../../../constants/game.js";
 
-// Plays the moves one at a time. restart() plays them again from an empty board.
 const useReplay = (moves) => {
   const [step, setStep] = useState(0);
   const [run, setRun] = useState(0);

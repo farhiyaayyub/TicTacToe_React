@@ -35,8 +35,6 @@ function assertMark(reply) {
   }
 }
 
-// The whole game, like the GameController of the vanilla app: rooms on the Payara servlets,
-// the board, the score and the phase (home, lobby, playing, round over, waiting, ended).
 const useGame = (setToast) => {
   const [game, setGame] = useState(INITIAL_GAME);
   const [shakingIndex, setShakingIndex] = useState(null);
@@ -44,7 +42,6 @@ const useGame = (setToast) => {
   const outcome = getOutcome(game.cells);
   const isSpectator = game.role === ROLES.SPECTATOR;
 
-  // Every second while in a room: ask the servlets what changed (see gameSync.js).
   useEffect(() => {
     if (!canPoll(game.phase, isSpectator)) {
       return undefined;
@@ -78,28 +75,27 @@ const useGame = (setToast) => {
 
     const tick = async () => {
       const result = await pollOnce(snapshot, isSpectator);
-      if (result.type === SYNC.STARTED) {
+      if (result.type === SYNC.OPPONENT_JOINED) {
         setGame((current) => updateIfStillOn(current, key, phase, { lobbyReady: true }));
-      } else if (result.type === SYNC.BOARD) {
+      } else if (result.type === SYNC.NEW_BOARD) {
         setGame((current) => (current.phase === phase ? applyBoard(current, key, result.cells) : current));
-      } else if (result.type === SYNC.NEXT_ROUND) {
+      } else if (result.type === SYNC.NEXT_ROUND_STARTED) {
         goToNextRound(result.cells);
-      } else if (result.type === SYNC.RESTARTED) {
+      } else if (result.type === SYNC.OPPONENT_RESTARTED) {
         goToNextRound(null);
         setToast(createToast(TEXT.TOAST_RESTARTED));
-      } else if (result.type === SYNC.MISSED) {
+      } else if (result.type === SYNC.BOARD_NOT_FOUND) {
         missedPolls += 1;
         if (missedPolls >= MAX_MISSED_POLLS) {
           endSession();
         }
-      } else if (result.type === SYNC.ENDED) {
+      } else if (result.type === SYNC.OPPONENT_LEFT) {
         endSession();
       }
     };
     return startPolling(tick, setToast);
   }, [game.phase, game.key, game.roomCode, game.round, game.lobbyReady, isSpectator, setToast]);
 
-  // Lobby: once both players are in, show "Ready" for a moment, then start the game.
   useEffect(() => {
     if (game.phase !== PHASES.LOBBY || !game.lobbyReady) {
       return undefined;
@@ -111,7 +107,6 @@ const useGame = (setToast) => {
     return () => clearTimeout(timer);
   }, [game.phase, game.lobbyReady, game.key]);
 
-  // Round over: let the players see the winning line before the result shows.
   useEffect(() => {
     if (game.phase !== PHASES.ROUND_OVER) {
       return undefined;
@@ -123,7 +118,6 @@ const useGame = (setToast) => {
     return () => clearTimeout(timer);
   }, [game.phase, game.key]);
 
-  // Closing or refreshing the tab ends the game for the opponent, like the vanilla pagehide.
   useEffect(() => {
     if (game.role !== ROLES.PLAYER || !ACTIVE_PHASES.includes(game.phase)) {
       return undefined;
@@ -185,7 +179,6 @@ const useGame = (setToast) => {
     setToast(createToast(message, "error"));
   };
 
-  // POST /games/save for every move of this player. A failing save is shown once, not every move.
   const saveMove = async (key, location) => {
     const result = await recordMove({ key, player: game.player, symbol: game.myMark, location });
     if (result.ok) {
@@ -196,7 +189,6 @@ const useGame = (setToast) => {
     }
   };
 
-  // Checks the move here first, then sends it to the move servlet, which answers with the new board.
   const playCell = async (index) => {
     const { role, phase, isSending, cells, myMark, key } = game;
     if (role !== ROLES.PLAYER || isSending || phase === PHASES.LOBBY) {
@@ -227,7 +219,6 @@ const useGame = (setToast) => {
     }
   };
 
-  // Play again joins the next round of the same room. The first to press waits for the other.
   const playAgain = async () => {
     const { phase, key, roomCode, round } = game;
     if (phase !== PHASES.ROUND_OVER) {
@@ -246,7 +237,6 @@ const useGame = (setToast) => {
     }
   };
 
-  // Restart starts the next round now: join it first, then close this one so the opponent follows.
   const restartRound = async () => {
     const { role, phase, key, roomCode, round } = game;
     if (role !== ROLES.PLAYER || phase !== PHASES.PLAYING) {

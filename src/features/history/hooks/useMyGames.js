@@ -5,10 +5,9 @@ import { findPlayerGames } from "../historyRows.js";
 
 const LOADING = Object.freeze({ games: [], message: TEXT.HISTORY_LOADING });
 
-// The saved games of this browser's players. reload() asks the web service again.
 const useMyGames = () => {
-  const [run, setRun] = useState(0);
-  const [result, setResult] = useState({ run: -1, ...LOADING });
+  const [loadCount, setLoadCount] = useState(0);
+  const [result, setResult] = useState({ loadCount: -1, ...LOADING });
 
   useEffect(() => {
     let isIgnored = false;
@@ -17,14 +16,16 @@ const useMyGames = () => {
         return;
       }
       const message = found.ok && found.games.length === 0 ? TEXT.HISTORY_NO_GAMES : found.msg;
-      setResult({ run, games: found.games, message });
+      setResult({ loadCount, games: found.games, message });
     });
     return () => {
       isIgnored = true;
     };
-  }, [run]);
+  }, [loadCount]);
 
-  return { ...(result.run === run ? result : LOADING), reload: () => setRun((current) => current + 1) };
+  const isLoaded = result.loadCount === loadCount;
+  const reload = () => setLoadCount((current) => current + 1);
+  return { ...(isLoaded ? result : LOADING), reload };
 };
 
 export default useMyGames;

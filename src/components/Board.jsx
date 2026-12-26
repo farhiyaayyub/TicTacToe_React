@@ -39,7 +39,6 @@ const Board = ({
         data-preview={previewMark}
       >
         {cells.map((value, index) => (
-          // A cell is always the same square of the board, so its index is a stable key.
           <button
             key={index}
             type="button"

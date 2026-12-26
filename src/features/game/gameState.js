@@ -2,8 +2,6 @@ import { MARKS, OUTCOME, PHASES, ROLES } from "../../constants/game.js";
 import { createEmptyBoard, getOutcome, isSameBoard } from "../../utils/gameRules.js";
 import { roundKey } from "../../utils/roomKey.js";
 
-// Plain functions that take the current game state and return the next one (never change it).
-
 export const INITIAL_GAME = Object.freeze({
   role: ROLES.PLAYER,
   phase: PHASES.HOME,
@@ -32,7 +30,6 @@ export function startSession({ role, roomCode, myMark, player }) {
   };
 }
 
-// The next round of the same room: an empty board, the score stays.
 export function enterRound(current, round) {
   return {
     ...current,
@@ -51,7 +48,6 @@ function addResult(score, outcome) {
   return { ...score, [outcome.mark]: score[outcome.mark] + 1 };
 }
 
-// Shows a new board. When it ends the round, the score is updated and the phase changes once.
 export function applyBoard(current, key, cells) {
   if (!cells || current.key !== key || isSameBoard(cells, current.cells)) {
     return current;
@@ -63,8 +59,6 @@ export function applyBoard(current, key, cells) {
   return { ...current, cells, phase: PHASES.ROUND_OVER, resultVisible: false, score: addResult(current.score, outcome) };
 }
 
-// Changes the state only if it is still the same round in the expected phase, because an
-// answer from the server can arrive after the player already moved on.
 export function isStillOn(current, key, phase) {
   return current.key === key && current.phase === phase;
 }

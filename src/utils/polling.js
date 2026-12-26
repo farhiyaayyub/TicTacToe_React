@@ -2,8 +2,6 @@ import { MAX_FAILED_POLLS, POLL_INTERVAL_MS } from "../constants/game.js";
 import { TEXT } from "../constants/text.js";
 import { createToast } from "./toast.js";
 
-// Runs tick() every second until the returned stop function runs, like the Poller of the vanilla app.
-// When tick() throws a few times in a row it shows one "connection lost" toast, and one when it is back.
 export function startPolling(tick, setToast) {
   let isStopped = false;
   let failedPolls = 0;

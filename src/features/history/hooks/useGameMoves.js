@@ -6,7 +6,6 @@ import { sortByDateSave } from "../../../utils/dates.js";
 const NO_MOVES = Object.freeze([]);
 const LOADING = Object.freeze({ moves: NO_MOVES, message: TEXT.HISTORY_LOADING });
 
-// GET /games/{gameid}, then the moves in ascending datesave order.
 const useGameMoves = (gameid) => {
   const [result, setResult] = useState({ gameid: "", ...LOADING });
 
@@ -30,7 +29,8 @@ const useGameMoves = (gameid) => {
     };
   }, [gameid]);
 
-  return result.gameid === gameid ? result : LOADING;
+  const isLoaded = result.gameid === gameid;
+  return isLoaded ? result : LOADING;
 };
 
 export default useGameMoves;

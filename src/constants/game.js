@@ -17,14 +17,12 @@ export const ROOM_CODE_PATTERN = /^[0-9A-F]{8}$/;
 export const ROUND_SEPARATOR = "-R";
 export const BOARD_SEPARATOR = ":";
 
-// Same namespace as the vanilla app, so a room and round give the same gameid as before.
 export const GAME_ID_NAMESPACE = "6f2c1d4e-8a3b-4c5d-9e7f-0a1b2c3d4e5f";
 export const MAX_REMEMBERED_GAMES = 200;
 export const MAX_WATCH_ROUNDS = 20;
 export const MAX_ROOM_ROUNDS = 50;
 export const MAX_EMPTY_ROUNDS = 3;
 
-// Plain text answers of the Payara game servlets.
 export const SERVER_REPLY = Object.freeze({
   ALREADY_STARTED: "[GAME ALREADY STARTED]",
   NOT_STARTED: "[GAME NOT YET STARTED]",
@@ -44,7 +42,6 @@ export const PHASES = Object.freeze({
   ENDED: "ended",
 });
 
-// The phases where a player is still in a room on the server.
 export const ACTIVE_PHASES = Object.freeze([
   PHASES.LOBBY,
   PHASES.PLAYING,
@@ -54,6 +51,7 @@ export const ACTIVE_PHASES = Object.freeze([
 ]);
 
 export const HOME_MODES = Object.freeze(["create", "join", "watch"]);
+export const CONFIRM = Object.freeze({ LEAVE: "leave", RESTART: "restart" });
 
 export const POLL_INTERVAL_MS = 1000;
 export const LOBBY_READY_MS = 1400;
@@ -64,5 +62,4 @@ export const MAX_FAILED_POLLS = 3;
 export const MAX_MISSED_POLLS = 8;
 
 export const HISTORY_PAGE_SIZE = 5;
-// History asks for all games of a player in one call, then shows them 5 per page like the vanilla app.
 export const HISTORY_FETCH_LIMIT = 500;

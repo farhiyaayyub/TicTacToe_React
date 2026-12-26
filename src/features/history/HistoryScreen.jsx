@@ -19,17 +19,15 @@ function getMovesTitle(game) {
   return game.round ? TEXT.HISTORY_ROUND_MOVES(game.room, game.round) : TEXT.HISTORY_MOVES;
 }
 
-// Two views that each fit on one screen: the list of games, and one game (replay + moves).
 const HistoryScreen = ({ onBack }) => {
   const [page, setPage] = useState(1);
-  const [roomSearch, setRoomSearch] = useState(null); // null while showing "Your games"
+  const [roomSearch, setRoomSearch] = useState(null);
   const [selectedGame, setSelectedGame] = useState(null);
   const [viewedId, setViewedId] = useState("");
   const myGames = useMyGames();
   const { moves, message: movesMessage } = useGameMoves(selectedGame?.gameid ?? "");
   const { step, restart } = useReplay(moves);
 
-  // Every saved round of a room, 5 per page (see findRoomGames).
   const searchRoom = async (code) => {
     setPage(1);
     setRoomSearch({ code, games: [], message: TEXT.HISTORY_LOADING });
@@ -43,7 +41,6 @@ const HistoryScreen = ({ onBack }) => {
     setSelectedGame(game);
   };
 
-  // Show your games: back to this browser's games, asked again from the web service.
   const showMyGames = () => {
     setPage(1);
     setRoomSearch(null);
