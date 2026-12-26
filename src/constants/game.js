@@ -1,0 +1,37 @@
+export const BOARD_SIZE = 3;
+export const CELL_COUNT = BOARD_SIZE * BOARD_SIZE;
+export const EMPTY = "";
+export const MARKS = Object.freeze({ X: "X", O: "O" });
+
+export const WIN_LINES = Object.freeze([
+  [0, 1, 2], [3, 4, 5], [6, 7, 8],
+  [0, 3, 6], [1, 4, 7], [2, 5, 8],
+  [0, 4, 8], [2, 4, 6],
+]);
+
+export const OUTCOME = Object.freeze({ PLAYING: "playing", WIN: "win", DRAW: "draw" });
+export const MOVE_ERROR = Object.freeze({ OVER: "over", TURN: "turn", TAKEN: "taken" });
+
+export const ROOM_CODE_LENGTH = 8;
+export const ROOM_CODE_PATTERN = /^[0-9A-F]{8}$/;
+export const ROOM_WAITING = "WAITING_FOR_PLAYER";
+
+export const ROLES = Object.freeze({ PLAYER: "player", SPECTATOR: "spectator" });
+
+export const PHASES = Object.freeze({
+  HOME: "home",
+  LOBBY: "lobby",
+  PLAYING: "playing",
+  ROUND_OVER: "roundOver",
+});
+
+export const HOME_MODES = Object.freeze(["create", "join", "watch"]);
+
+export const POLL_INTERVAL_MS = 1000;
+export const LOBBY_READY_MS = 1400;
+export const RESULT_DELAY_MS = 1200;
+export const TOAST_MS = 2600;
+export const REPLAY_STEP_MS = 2000;
+export const MAX_FAILED_POLLS = 3;
+
+export const HISTORY_PAGE_SIZE = 5;

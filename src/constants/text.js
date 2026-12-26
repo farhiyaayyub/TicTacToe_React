@@ -1,0 +1,156 @@
+export const TEXT = Object.freeze({
+  APP_TITLE: "Tic Tac Toe",
+  TAGLINE: "Two players, two screens, one room code. Three in a row wins!",
+
+  TAB_CREATE: "Create",
+  TAB_JOIN: "Join",
+  TAB_WATCH: "Watch",
+  HOW_TO_PLAY: "How to Play",
+  HISTORY: "History",
+  GOT_IT: "Got it!",
+
+  COPY: "Copy",
+  COPIED: "Room code copied!",
+  ROOM: "Room",
+  ROUND: "Round",
+  DRAWS: "Draws",
+  WINS: "wins",
+  PLAYS: (mark) => `plays ${mark}`,
+  YOU: "You",
+  OPPONENT: "Opponent",
+  PLAYER_ONE: "Player 1",
+  PLAYER_TWO: "Player 2",
+  SPECTATING: "Spectating",
+  VERSUS: "VS",
+
+  LEAVE: "Leave",
+  STOP_WATCHING: "Stop watching",
+  PLAY_AGAIN: "Play again",
+  JOIN_NEW_ROOM: "Join new room",
+  STAY: "Stay",
+  KEEP_WATCHING: "Keep watching",
+
+  LOBBY_TITLE: "Game Lobby",
+  LOBBY_SHARE: "Share this room code with your friend:",
+  LOBBY_WAITING: "Waiting for player...",
+  LOBBY_JOINED: "Ready!",
+  LOBBY_READY: "Both players are ready. Starting...",
+  LOBBY_HINT: "The game starts by itself once Player 2 joins.",
+  LOBBY_CANCEL: "Cancel and go back",
+
+  TURN_YOURS: "Your turn",
+  TURN_YOURS_HINT: (mark) => `Tap an empty square to place your ${mark}.`,
+  TURN_THEIRS: "Opponent's turn",
+  TURN_THEIRS_HINT: "Waiting for your opponent to move...",
+  TURN_SPECTATOR: (mark) => `${mark}'s turn`,
+  TURN_SPECTATOR_HINT: "You are watching this game live.",
+  TURN_OVER: "Round over",
+  TURN_OVER_HINT: "Choose what to do next.",
+
+  RESULT_WIN: "You win!",
+  RESULT_WIN_MSG: "Three in a row. Nicely played!",
+  RESULT_LOSE: "You lose",
+  RESULT_LOSE_MSG: "Your opponent got three in a row. Try again?",
+  RESULT_DRAW: "It's a draw!",
+  RESULT_DRAW_MSG: "No more empty squares.",
+  RESULT_NEXT_MSG: "Play again makes a new room for the next round. Share its code, or join your opponent's.",
+  RESULT_PLAYER_WINS: (name) => `${name} wins!`,
+  RESULT_SPECTATOR_MSG: "The players can start the next round in a new room.",
+
+  CONFIRM_LEAVE_TITLE: "Leave the game?",
+  CONFIRM_LEAVE_MSG: "You will go back to the home screen and your scores will be lost.",
+
+  LOADING: "Please wait...",
+  TOAST_NOT_YOUR_TURN: "Not your turn yet. Wait for your opponent.",
+  TOAST_TAKEN: "That square is already taken.",
+  TOAST_OVER: "This round is over.",
+  TOAST_JOIN_NEXT: "Type the new room code from your opponent.",
+  TOAST_CONNECTION_LOST: "Connection lost. Trying again...",
+  TOAST_CONNECTION_BACK: "Connected again.",
+
+  HISTORY_TITLE: "Game History",
+  BACK: "← Back",
+  HISTORY_SUBTITLE: "Your saved games in the order they were played. Each room is one game.",
+  HISTORY_MY_GAMES: "Your games",
+  HISTORY_NO_GAMES: "No saved games for this player yet.",
+  HISTORY_ROOM_GAMES: (code) => `Room ${code}`,
+  HISTORY_SHOW_MINE: "Show your games",
+  HISTORY_ALL_GAMES: "← All games",
+  HISTORY_ROOM_LABEL: "Search by room code",
+  HISTORY_ROOM_PLACEHOLDER: "e.g. 3F9A1C7B",
+  HISTORY_SEARCH: "Search",
+  HISTORY_LOADING: "Loading...",
+  HISTORY_MOVES: "Moves",
+  HISTORY_ROOM_MOVES: (room) => `Room ${room} moves`,
+  COL_NUMBER: "#",
+  COL_ROOM: "Room",
+  COL_ROUND: "Round",
+  COL_GAME: "Game ID",
+  COL_PLAYER: "Player",
+  COL_SYMBOL: "Symbol",
+  COL_CELL: "Cell",
+  COL_DATE: "Date saved",
+  VIEW: "View",
+  PREV: "Prev",
+  NEXT: "Next",
+  PAGE_OF: (page, pages) => `Page ${page} of ${pages}`,
+  REPLAY: "Replay",
+  REPLAY_START: "Replay starts...",
+  REPLAY_STEP: (step, total) => `Move ${step} of ${total}`,
+  REPLAY_DONE: (total) => `Finished: ${total} moves`,
+});
+
+export const FORM_TEXT = Object.freeze({
+  create: {
+    title: "Create a room",
+    description: "You will be Player 1 (X) and go first. The server makes the room code for you.",
+    submit: "Create room",
+    hasCodeInput: false,
+  },
+  join: {
+    title: "Join a room",
+    description: "Enter the room code your friend shared. You will be Player 2 (O).",
+    submit: "Join room",
+    hasCodeInput: true,
+  },
+  watch: {
+    title: "Watch a game",
+    description: "Enter a room code to watch the game live as a spectator.",
+    submit: "Watch game",
+    hasCodeInput: true,
+  },
+});
+
+export const TAB_LABELS = Object.freeze({
+  create: TEXT.TAB_CREATE,
+  join: TEXT.TAB_JOIN,
+  watch: TEXT.TAB_WATCH,
+});
+
+export const ROOM_CODE_LABEL = "Room code";
+export const ROOM_CODE_PLACEHOLDER = "e.g. 3F9A1C7B";
+
+export const HOW_TO_PLAY_STEPS = Object.freeze([
+  { title: "Create a room", text: "Press Create room. You are Player 1 (X) and get a room code." },
+  { title: "Share the code", text: "Send the code to a friend. They press Join and type it. They are Player 2 (O)." },
+  { title: "Wait in the lobby", text: "The game starts once both players are in the room." },
+  { title: "Take turns", text: "X goes first. Tap an empty square on your turn." },
+  { title: "Get three in a row", text: "Across, down or diagonal wins. A full board is a draw." },
+  {
+    title: "See your history",
+    text: "Every move is saved. Press History to see your games, or search a room code, and replay them.",
+  },
+]);
+
+export const ERRORS = Object.freeze({
+  CODE_REQUIRED: "Please enter a room code.",
+  CODE_INVALID: "Room codes are 8 characters: numbers 0-9 and letters A-F.",
+  NO_ROOM: "No room found with that code. Check the code and try again.",
+  NO_LIVE_GAME: "No game is being played in that room right now.",
+  SERVER_DOWN: "Cannot reach the web service. Is Spring Boot running on port 8081?",
+  BAD_REQUEST: "The web service rejected the request (400).",
+  NOT_FOUND: "Record not found (404).",
+  CONFLICT: "The room cannot be joined (409).",
+  SERVER_ERROR: "The web service ran into an error (500).",
+  UNEXPECTED: "The web service sent an unexpected reply.",
+});
