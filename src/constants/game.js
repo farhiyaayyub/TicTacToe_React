@@ -15,6 +15,15 @@ export const MOVE_ERROR = Object.freeze({ OVER: "over", TURN: "turn", TAKEN: "ta
 export const ROOM_CODE_LENGTH = 8;
 export const ROOM_CODE_PATTERN = /^[0-9A-F]{8}$/;
 export const ROOM_WAITING = "WAITING_FOR_PLAYER";
+export const ROUND_SEPARATOR = "-R";
+export const BOARD_SEPARATOR = ":";
+
+// Same namespace as the vanilla app, so a room and round give the same gameid as before.
+export const GAME_ID_NAMESPACE = "6f2c1d4e-8a3b-4c5d-9e7f-0a1b2c3d4e5f";
+export const MAX_REMEMBERED_GAMES = 200;
+export const MAX_WATCH_ROUNDS = 20;
+export const MAX_ROOM_ROUNDS = 50;
+export const MAX_EMPTY_ROUNDS = 3;
 
 // Plain text answers of the Payara game servlets.
 export const SERVER_REPLY = Object.freeze({
@@ -41,5 +50,6 @@ export const RESULT_DELAY_MS = 1200;
 export const TOAST_MS = 2600;
 export const REPLAY_STEP_MS = 2000;
 export const MAX_FAILED_POLLS = 3;
+export const MAX_MISSED_POLLS = 8;
 
 export const HISTORY_PAGE_SIZE = 5;

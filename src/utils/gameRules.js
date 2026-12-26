@@ -1,7 +1,17 @@
-import { BOARD_SIZE, CELL_COUNT, EMPTY, MARKS, MOVE_ERROR, OUTCOME, WIN_LINES } from "../constants/game.js";
+import { BOARD_SEPARATOR, BOARD_SIZE, CELL_COUNT, EMPTY, MARKS, MOVE_ERROR, OUTCOME, WIN_LINES } from "../constants/game.js";
 
 export function createEmptyBoard() {
   return new Array(CELL_COUNT).fill(EMPTY);
+}
+
+// The servlets send the board as text, for example "X:O::X::::". Returns null for any other reply.
+export function parseBoard(boardText) {
+  const parts = String(boardText).split(BOARD_SEPARATOR);
+  if (parts.length < CELL_COUNT) {
+    return null;
+  }
+  const cells = parts.slice(0, CELL_COUNT);
+  return cells.every((cell) => cell === EMPTY || cell === MARKS.X || cell === MARKS.O) ? cells : null;
 }
 
 export function isSameBoard(first, second) {
