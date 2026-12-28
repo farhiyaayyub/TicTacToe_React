@@ -5,7 +5,13 @@ import { rememberGame } from "../../utils/gameRooms.js";
 
 export async function wasUsed(key) {
   const result = await gamesApi.getGameMoves(await gameIdFor(key));
-  return result.ok && result.data.list.length > 0;
+  if (result.status === 404) {
+    return false;
+  }
+  if (!result.ok) {
+    throw new Error(result.msg);
+  }
+  return result.data.list.length > 0;
 }
 
 export async function recordMove({ key, player, symbol, location }) {
