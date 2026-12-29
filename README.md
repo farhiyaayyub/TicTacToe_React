@@ -77,7 +77,7 @@ same game. Every error (`400`, `404`, `500`) shows the message from the web serv
 | Custom hooks | `useGame`, `useMyGames`, `useGameMoves`, `useReplay`, `useRoomSearch`, built only from `useState` and `useEffect` |
 | Immutable updates | `gameState.js` returns a new game object instead of changing the current one |
 | Conditional rendering | `App` chooses the screen and pop-up from the game phase |
-| Lists and keys | Games are keyed by `gameid` and moves by board `location`; the nine fixed cells are keyed by index |
+| Lists and keys | Games are keyed by `gameid` and moves by board `location` plus their order in the list; the nine fixed cells are keyed by index |
 | Lifting state up | The home tab and history view are kept in `App`; `Board` only shows what it is given |
 | Event handlers | A move is saved from the click handler, not from an effect |
 
