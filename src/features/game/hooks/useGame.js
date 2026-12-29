@@ -38,7 +38,7 @@ function assertMark(reply) {
 const useGame = (setToast) => {
   const [game, setGame] = useState(INITIAL_GAME);
   const [shakingIndex, setShakingIndex] = useState(null);
-  const [isSaveFailing, setIsSaveFailing] = useState(false);
+  const [saveError, setSaveError] = useState("");
   const outcome = getOutcome(game.cells);
   const isSpectator = game.role === ROLES.SPECTATOR;
 
@@ -129,6 +129,12 @@ const useGame = (setToast) => {
     return () => window.removeEventListener("pagehide", handlePageHide);
   }, [game.role, game.phase, game.roomCode, game.round]);
 
+  useEffect(() => {
+    if (saveError) {
+      setToast(createToast(saveError, "error"));
+    }
+  }, [saveError, setToast]);
+
   const createRoom = async (roomCode) => {
     if (await wasUsed(roomCode)) {
       throw new Error(ERRORS.KEY_USED_BEFORE);
@@ -181,12 +187,7 @@ const useGame = (setToast) => {
 
   const saveMove = async (key, location) => {
     const result = await recordMove({ key, player: game.player, symbol: game.myMark, location });
-    if (result.ok) {
-      setIsSaveFailing(false);
-    } else if (!isSaveFailing) {
-      setIsSaveFailing(true);
-      setToast(createToast(result.msg, "error"));
-    }
+    setSaveError((current) => (result.ok ? "" : current || result.msg));
   };
 
   const playCell = async (index) => {

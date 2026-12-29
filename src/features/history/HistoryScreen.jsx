@@ -5,10 +5,10 @@ import GamesTable from "./components/GamesTable.jsx";
 import MovesTable from "./components/MovesTable.jsx";
 import ReplayBoard from "./components/ReplayBoard.jsx";
 import RoomSearchForm from "./components/RoomSearchForm.jsx";
-import { findRoomGames } from "./historyRows.js";
 import useGameMoves from "./hooks/useGameMoves.js";
 import useMyGames from "./hooks/useMyGames.js";
 import useReplay from "./hooks/useReplay.js";
+import useRoomSearch from "./hooks/useRoomSearch.js";
 
 function getPage(games, page) {
   const start = (page - 1) * HISTORY_PAGE_SIZE;
@@ -21,19 +21,16 @@ function getMovesTitle(game) {
 
 const HistoryScreen = ({ onBack }) => {
   const [page, setPage] = useState(1);
-  const [roomSearch, setRoomSearch] = useState(null);
+  const { roomSearch, search, clear } = useRoomSearch();
   const [selectedGame, setSelectedGame] = useState(null);
   const [viewedId, setViewedId] = useState("");
   const myGames = useMyGames();
   const { moves, message: movesMessage } = useGameMoves(selectedGame?.gameid ?? "");
   const { step, restart } = useReplay(moves);
 
-  const searchRoom = async (code) => {
+  const searchRoom = (code) => {
     setPage(1);
-    setRoomSearch({ code, games: [], message: TEXT.HISTORY_LOADING });
-    const result = await findRoomGames(code);
-    const message = result.ok && result.games.length === 0 ? TEXT.HISTORY_ROOM_EMPTY(code) : result.msg;
-    setRoomSearch({ code, games: result.games, message });
+    search(code);
   };
 
   const openGame = (game) => {
@@ -43,7 +40,7 @@ const HistoryScreen = ({ onBack }) => {
 
   const showMyGames = () => {
     setPage(1);
-    setRoomSearch(null);
+    clear();
     myGames.reload();
   };
 

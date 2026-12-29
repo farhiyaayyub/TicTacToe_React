@@ -18,7 +18,7 @@ const MovesTable = ({ moves, currentStep }) => {
       <tbody>
         {moves.map((move, index) => (
           <tr
-            key={move.location}
+            key={`${move.location}-${index}`}
             className={`is-${move.symbol.toLowerCase()}${index === currentStep - 1 ? " is-current" : ""}`}
           >
             <td>{index + 1}</td>

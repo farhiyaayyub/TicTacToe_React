@@ -74,7 +74,7 @@ same game. Every error (`400`, `404`, `500`) shows the message from the web serv
 | State (`useState`) | The game in `useGame`, the form input in `RoomForm`, the page and selected game in `HistoryScreen` |
 | Effects (`useEffect`) | Polling and timers in `useGame`, loading history in `useMyGames` and `useGameMoves`, the replay in `useReplay` |
 | Effect cleanup | Timers are cleared, listeners are removed and late history responses are ignored |
-| Custom hooks | `useGame`, `useMyGames`, `useGameMoves`, `useReplay`, built only from `useState` and `useEffect` |
+| Custom hooks | `useGame`, `useMyGames`, `useGameMoves`, `useReplay`, `useRoomSearch`, built only from `useState` and `useEffect` |
 | Immutable updates | `gameState.js` returns a new game object instead of changing the current one |
 | Conditional rendering | `App` chooses the screen and pop-up from the game phase |
 | Lists and keys | Games are keyed by `gameid` and moves by board `location`; the nine fixed cells are keyed by index |
@@ -107,7 +107,7 @@ src/
 │   │   ├── gameView.js      text and scores shown on the game screen
 │   │   └── moveRecorder.js  saves each move to the web service
 │   └── history/             HistoryScreen + GamesTable, MovesTable, ReplayBoard, RoomSearchForm
-│       └── hooks/           useMyGames, useGameMoves, useReplay
+│       └── hooks/           useMyGames, useGameMoves, useReplay, useRoomSearch
 ├── constants/               game values and all UI text
 ├── utils/                   game rules, room keys, game ids, dates, local storage, polling
 ├── styles/                  the CSS of the vanilla version
